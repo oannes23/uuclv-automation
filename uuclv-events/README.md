@@ -179,6 +179,7 @@ The `Config` sheet provides:
 | C      | `Public Calendar ID`  | Calendar ID used for **General Public** events     |
 | D      | `Building Calendar ID`| Calendar ID used for **building reservations**     |
 | E      | `Recurring Year`      | Year used to generate repeating event instances (and RRULE UNTIL), e.g. `2026` |
+| F      | `Filter Repeating`    | `TRUE` to exclude recurring instances from views, `FALSE` to include them (uses data validation dropdown) |
 
 Typical layout:
 
@@ -194,24 +195,37 @@ Typical layout:
 - `E1`: `Recurring Year`
 - `E2`: year to generate (e.g., `2026`)
 
-The Apps Script reads `Config!B2:D2` to know where to create calendar events, and reads `Config!E2` to know which year to generate repeating event instances for.
+- `F1`: `Filter Repeating`
+- `F2`: `FALSE` (set data validation to a dropdown list: `TRUE, FALSE`)
+
+The Apps Script reads `Config!B2:D2` to know where to create calendar events, and reads `Config!E2` to know which year to generate repeating event instances for. The view tab formulas read `Config!F2` to decide whether to include recurring instances.
 
 ---
 
-### 3. `All Upcoming` View Tab
+### 3. View Tabs
 
-`All Upcoming` is a read‑only view used by humans and by the website or other consumers. It:
+The spreadsheet has 6 view tabs that display approved upcoming events. Each tab:
 
 - Shows **only events where `Approval = Approved`**
 - Shows **only events whose end datetime is in the future**
 - Combines the date + time into start/end datetimes
-- Merges **one‑shot events** (`Form Responses 1`) with **repeating event instances** (`Recurring Instances`)
+- Respects the **`Config!F2` (Filter Repeating)** toggle:
+  - `FALSE` → merges one‑shot events (`Form Responses 1`) with repeating event instances (`Recurring Instances`)
+  - `TRUE` → shows only one‑shot events (recurring instances excluded)
 - Is sorted by upcoming start time
-- Is constrained to the soonest upcoming **10** events
 
-#### `All Upcoming` Formula
+| Tab            | Extra filter                           | Row limit |
+|----------------|----------------------------------------|-----------|
+| All Upcoming   | (none)                                 | 20        |
+| Members        | Target audience = `Members and Friends`| 10        |
+| Public         | Target audience = `General Public`     | 10        |
+| Flash          | Advertise Where contains `Friday Flash`| 20        |
+| Worship        | Advertise Where contains `Sunday`      | 20        |
+| Socials        | Advertise Where contains `Social`      | 20        |
 
-On the `All Upcoming` sheet, put the following into cell `A1`:
+Each formula goes into cell `A1` of its respective tab.
+
+#### `All Upcoming`
 
 ```gs
 =ARRAYFORMULA({
@@ -221,7 +235,7 @@ On the `All Upcoming` sheet, put the following into cell `A1`:
    "Form Timestamp","Building Event ID","Website Event ID"};
   ARRAY_CONSTRAIN(
     SORT(
-      {
+      IF(Config!$F$2=TRUE,
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -241,34 +255,52 @@ On the `All Upcoming` sheet, put the following into cell `A1`:
           },
           'Form Responses 1'!A2:A="Approved",
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW()
-        );
-        FILTER(
-          'Recurring Instances'!A2:N,
-          'Recurring Instances'!E2:E >= NOW()
-        )
-      },
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW()
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW()
+          )
+        }
+      ),
       4, TRUE
     ),
-    10, 14
+    20, 14
   )
 })
 ```
 
-You can create additional filtered views (e.g., Members‑only, Public‑only, building‑only) by copying this pattern and adding extra `FILTER` conditions on the relevant columns.
-
-#### Example: `Members Only Upcoming` tab
-
-To create a tab that shows only **approved Member events** (target audience = `Members and Friends`), create a new sheet named `Members Only Upcoming` and put this into cell `A1`:
+#### `Members`
 
 ```gs
 =ARRAYFORMULA({
   {"Approver","Event Name","Description","Start","End",
    "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
+   "Setup/Teardown","Needs Graphic?”,"Graphic",
    "Form Timestamp","Building Event ID","Website Event ID"};
   ARRAY_CONSTRAIN(
     SORT(
-      {
+      IF(Config!$F$2=TRUE,
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -289,13 +321,36 @@ To create a tab that shows only **approved Member events** (target audience = `M
           'Form Responses 1'!A2:A="Approved",
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           'Form Responses 1'!K2:K="Members and Friends"
-        );
-        FILTER(
-          'Recurring Instances'!A2:N,
-          'Recurring Instances'!E2:E >= NOW(),
-          'Recurring Instances'!F2:F="Members and Friends"
-        )
-      },
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+            'Form Responses 1'!K2:K="Members and Friends"
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW(),
+            'Recurring Instances'!F2:F="Members and Friends"
+          )
+        }
+      ),
       4, TRUE
     ),
     10, 14
@@ -303,11 +358,7 @@ To create a tab that shows only **approved Member events** (target audience = `M
 })
 ```
 
-This keeps the **same column order** as `All Upcoming` (so the website embed can reuse the same configuration) but adds an extra filter on the **Target Audience** column (`K`) so that only “Members and Friends” events appear.
-
-#### Example: `Friday Flash` promotion tab
-
-To create a tab that shows only **approved events that requested promotion in the “Friday Flash” channel** (based on **If this event is not Private, where should we advertise it?** in column `L`), create a new sheet named `Friday Flash Upcoming` and put this into cell `A1`:
+#### `Public`
 
 ```gs
 =ARRAYFORMULA({
@@ -317,7 +368,75 @@ To create a tab that shows only **approved events that requested promotion in th
    "Form Timestamp","Building Event ID","Website Event ID"};
   ARRAY_CONSTRAIN(
     SORT(
-      {
+      IF(Config!$F$2=TRUE,
+        FILTER(
+          {
+            'Form Responses 1'!B2:B,
+            'Form Responses 1'!E2:E,
+            'Form Responses 1'!F2:F,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+            'Form Responses 1'!K2:K,
+            'Form Responses 1'!J2:J,
+            'Form Responses 1'!L2:L,
+            'Form Responses 1'!M2:M,
+            'Form Responses 1'!O2:O,
+            'Form Responses 1'!P2:P,
+            'Form Responses 1'!C2:C,
+            'Form Responses 1'!Q2:Q,
+            'Form Responses 1'!R2:R
+          },
+          'Form Responses 1'!A2:A="Approved",
+          ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+          'Form Responses 1'!K2:K="General Public"
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+            'Form Responses 1'!K2:K="General Public"
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW(),
+            'Recurring Instances'!F2:F="General Public"
+          )
+        }
+      ),
+      4, TRUE
+    ),
+    10, 14
+  )
+})
+```
+
+#### `Flash`
+
+```gs
+=ARRAYFORMULA({
+  {"Approver","Event Name","Description","Start","End",
+   "Target Audience","Building Spaces","Advertise Where",
+   "Setup/Teardown","Needs Graphic?","Graphic",
+   "Form Timestamp","Building Event ID","Website Event ID"};
+  ARRAY_CONSTRAIN(
+    SORT(
+      IF(Config!$F$2=TRUE,
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -338,23 +457,180 @@ To create a tab that shows only **approved events that requested promotion in th
           'Form Responses 1'!A2:A="Approved",
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           REGEXMATCH('Form Responses 1'!L2:L,"Friday Flash")
-        );
-        FILTER(
-          'Recurring Instances'!A2:N,
-          'Recurring Instances'!E2:E >= NOW(),
-          REGEXMATCH('Recurring Instances'!H2:H,"Friday Flash")
-        )
-      },
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+            REGEXMATCH('Form Responses 1'!L2:L,"Friday Flash")
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW(),
+            REGEXMATCH('Recurring Instances'!H2:H,"Friday Flash")
+          )
+        }
+      ),
       4, TRUE
     ),
-    10, 14
+    20, 14
   )
 })
 ```
 
-This uses `REGEXMATCH` on the **Advertise Where** column (`L`) to include any row where “Friday Flash” appears (even if other channels are selected in the same cell), while keeping the same output layout as `All Upcoming`.
+#### `Worship`
 
-These view‑style tabs (especially `All Upcoming`) are also the **source of truth for the website event feeds**, which are rendered client‑side using the `events.js` snippet documented below.
+```gs
+=ARRAYFORMULA({
+  {"Approver","Event Name","Description","Start","End",
+   "Target Audience","Building Spaces","Advertise Where",
+   "Setup/Teardown","Needs Graphic?","Graphic",
+   "Form Timestamp","Building Event ID","Website Event ID"};
+  ARRAY_CONSTRAIN(
+    SORT(
+      IF(Config!$F$2=TRUE,
+        FILTER(
+          {
+            'Form Responses 1'!B2:B,
+            'Form Responses 1'!E2:E,
+            'Form Responses 1'!F2:F,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+            'Form Responses 1'!K2:K,
+            'Form Responses 1'!J2:J,
+            'Form Responses 1'!L2:L,
+            'Form Responses 1'!M2:M,
+            'Form Responses 1'!O2:O,
+            'Form Responses 1'!P2:P,
+            'Form Responses 1'!C2:C,
+            'Form Responses 1'!Q2:Q,
+            'Form Responses 1'!R2:R
+          },
+          'Form Responses 1'!A2:A="Approved",
+          ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+          REGEXMATCH('Form Responses 1'!L2:L,”Sunday”)
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+            REGEXMATCH('Form Responses 1'!L2:L,"Sunday")
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW(),
+            REGEXMATCH('Recurring Instances'!H2:H,"Sunday")
+          )
+        }
+      ),
+      4, TRUE
+    ),
+    20, 14
+  )
+})
+```
+
+#### `Socials`
+
+```gs
+=ARRAYFORMULA({
+  {"Approver","Event Name","Description","Start","End",
+   "Target Audience","Building Spaces","Advertise Where",
+   "Setup/Teardown","Needs Graphic?","Graphic",
+   "Form Timestamp","Building Event ID","Website Event ID"};
+  ARRAY_CONSTRAIN(
+    SORT(
+      IF(Config!$F$2=TRUE,
+        FILTER(
+          {
+            'Form Responses 1'!B2:B,
+            'Form Responses 1'!E2:E,
+            'Form Responses 1'!F2:F,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+            'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+            'Form Responses 1'!K2:K,
+            'Form Responses 1'!J2:J,
+            'Form Responses 1'!L2:L,
+            'Form Responses 1'!M2:M,
+            'Form Responses 1'!O2:O,
+            'Form Responses 1'!P2:P,
+            'Form Responses 1'!C2:C,
+            'Form Responses 1'!Q2:Q,
+            'Form Responses 1'!R2:R
+          },
+          'Form Responses 1'!A2:A="Approved",
+          ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+          REGEXMATCH('Form Responses 1'!L2:L,"Social")
+        ),
+        {
+          FILTER(
+            {
+              'Form Responses 1'!B2:B,
+              'Form Responses 1'!E2:E,
+              'Form Responses 1'!F2:F,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!H2:H,
+              'Form Responses 1'!G2:G + 'Form Responses 1'!I2:I,
+              'Form Responses 1'!K2:K,
+              'Form Responses 1'!J2:J,
+              'Form Responses 1'!L2:L,
+              'Form Responses 1'!M2:M,
+              'Form Responses 1'!O2:O,
+              'Form Responses 1'!P2:P,
+              'Form Responses 1'!C2:C,
+              'Form Responses 1'!Q2:Q,
+              'Form Responses 1'!R2:R
+            },
+            'Form Responses 1'!A2:A="Approved",
+            ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
+            REGEXMATCH('Form Responses 1'!L2:L,"Social")
+          );
+          FILTER(
+            'Recurring Instances'!A2:N,
+            'Recurring Instances'!E2:E >= NOW(),
+            REGEXMATCH('Recurring Instances'!H2:H,"Social")
+          )
+        }
+      ),
+      4, TRUE
+    ),
+    20, 14
+  )
+})
+```
+
+These view tabs are also the **source of truth for the website event feeds**, which are rendered client‑side using the `events.js` snippet documented below.
 
 ---
 
