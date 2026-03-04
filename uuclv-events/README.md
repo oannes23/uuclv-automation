@@ -24,8 +24,8 @@ The combined system handles:
   - Logging of **Building Calendar Event IDs** and **Website Calendar Event IDs**
 - **Automatic Google Calendar event creation** when an event is approved:
   - **Building Reservation calendar** (only if building space was requested)
-  - **Member Calendar** (for “Members and Friends”)
-  - **Public Calendar** (for “General Public”)
+  - **Member Calendar** (for "Members and Friends")
+  - **Public Calendar** (for "General Public")
 - **Automatic setup/teardown padding** for building reservations
 - A basic **`All Upcoming`** view tab for downstream use (website, communications, etc.)
 
@@ -228,14 +228,14 @@ Each formula goes into cell `A1` of its respective tab.
 #### `All Upcoming`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -256,6 +256,18 @@ Each formula goes into cell `A1` of its respective tab.
           'Form Responses 1'!A2:A="Approved",
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW()
         ),
+        4, TRUE
+      ),
+      20, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -281,26 +293,26 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!A2:N,
             'Recurring Instances'!E2:E >= NOW()
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    20, 14
-  )
-})
+      20, 14
+    )
+  })
+)
 ```
 
 #### `Members`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?”,"Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -322,6 +334,18 @@ Each formula goes into cell `A1` of its respective tab.
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           'Form Responses 1'!K2:K="Members and Friends"
         ),
+        4, TRUE
+      ),
+      10, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -349,26 +373,26 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!E2:E >= NOW(),
             'Recurring Instances'!F2:F="Members and Friends"
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    10, 14
-  )
-})
+      10, 14
+    )
+  })
+)
 ```
 
 #### `Public`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -390,6 +414,18 @@ Each formula goes into cell `A1` of its respective tab.
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           'Form Responses 1'!K2:K="General Public"
         ),
+        4, TRUE
+      ),
+      10, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -417,26 +453,26 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!E2:E >= NOW(),
             'Recurring Instances'!F2:F="General Public"
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    10, 14
-  )
-})
+      10, 14
+    )
+  })
+)
 ```
 
 #### `Flash`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -458,6 +494,18 @@ Each formula goes into cell `A1` of its respective tab.
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           REGEXMATCH('Form Responses 1'!L2:L,"Friday Flash")
         ),
+        4, TRUE
+      ),
+      20, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -485,26 +533,26 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!E2:E >= NOW(),
             REGEXMATCH('Recurring Instances'!H2:H,"Friday Flash")
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    20, 14
-  )
-})
+      20, 14
+    )
+  })
+)
 ```
 
 #### `Worship`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -524,8 +572,20 @@ Each formula goes into cell `A1` of its respective tab.
           },
           'Form Responses 1'!A2:A="Approved",
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
-          REGEXMATCH('Form Responses 1'!L2:L,”Sunday”)
+          REGEXMATCH('Form Responses 1'!L2:L,"Sunday")
         ),
+        4, TRUE
+      ),
+      20, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -553,26 +613,26 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!E2:E >= NOW(),
             REGEXMATCH('Recurring Instances'!H2:H,"Sunday")
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    20, 14
-  )
-})
+      20, 14
+    )
+  })
+)
 ```
 
 #### `Socials`
 
 ```gs
-=ARRAYFORMULA({
-  {"Approver","Event Name","Description","Start","End",
-   "Target Audience","Building Spaces","Advertise Where",
-   "Setup/Teardown","Needs Graphic?","Graphic",
-   "Form Timestamp","Building Event ID","Website Event ID"};
-  ARRAY_CONSTRAIN(
-    SORT(
-      IF(Config!$F$2=TRUE,
+=IF(EXACT(Config!$F$2,"TRUE"),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         FILTER(
           {
             'Form Responses 1'!B2:B,
@@ -594,6 +654,18 @@ Each formula goes into cell `A1` of its respective tab.
           ('Form Responses 1'!G2:G + 'Form Responses 1'!I2:I) >= NOW(),
           REGEXMATCH('Form Responses 1'!L2:L,"Social")
         ),
+        4, TRUE
+      ),
+      20, 14
+    )
+  }),
+  ARRAYFORMULA({
+    {"Approver","Event Name","Description","Start","End",
+     "Target Audience","Building Spaces","Advertise Where",
+     "Setup/Teardown","Needs Graphic?","Graphic",
+     "Form Timestamp","Building Event ID","Website Event ID"};
+    ARRAY_CONSTRAIN(
+      SORT(
         {
           FILTER(
             {
@@ -621,13 +693,13 @@ Each formula goes into cell `A1` of its respective tab.
             'Recurring Instances'!E2:E >= NOW(),
             REGEXMATCH('Recurring Instances'!H2:H,"Social")
           )
-        }
+        },
+        4, TRUE
       ),
-      4, TRUE
-    ),
-    20, 14
-  )
-})
+      20, 14
+    )
+  })
+)
 ```
 
 These view tabs are also the **source of truth for the website event feeds**, which are rendered client‑side using the `events.js` snippet documented below.
@@ -650,7 +722,7 @@ The project has:
 
 ### Trigger 1 — `onFormSubmit`
 
-**Event:** Installable trigger, “On form submit” on the spreadsheet (runs for submissions to `Form Responses 1` and `Form Responses 2`).
+**Event:** Installable trigger, "On form submit" on the spreadsheet (runs for submissions to `Form Responses 1` and `Form Responses 2`).
 
 Behavior:
 
@@ -661,7 +733,7 @@ Behavior:
 
 ### Trigger 2 — `onApprovalEdit`
 
-**Event:** Installable trigger, “On edit” on the spreadsheet.
+**Event:** Installable trigger, "On edit" on the spreadsheet.
 
 Behavior when `Approval` changes to `Approved` on a data row:
 
@@ -831,12 +903,12 @@ For the default configuration (using `All Upcoming`):
   - **"Anyone with the link can view"**  
     (no sign‑in required, otherwise the iframe users will see an error message).
 
-You can also create derivative tabs (e.g., “Public Only”, “Members Only”) that:
+You can also create derivative tabs (e.g., "Public Only", "Members Only") that:
 
 - Use the same column order as `All Upcoming`
 - Add extra `FILTER` conditions on `Target Audience` or other fields
 
-These derivative tabs will “just work” with the same embed snippet as long as the column order stays compatible.
+These derivative tabs will "just work" with the same embed snippet as long as the column order stays compatible.
 
 ### Using `events.js` in an iframe
 
@@ -879,8 +951,8 @@ The embed code is intentionally simple but assumes a **reasonably modern browser
 
 If these are missing, or if anything goes wrong while fetching or parsing the sheet, users will see a **clear, human‑readable message** in place of the event list, such as:
 
-- “Your web browser is too old to display this events list.”
-- “We couldn’t load the events right now. Please try again later or contact the office.”
+- "Your web browser is too old to display this events list."
+- "We couldn’t load the events right now. Please try again later or contact the office."
 
 These messages are designed for non‑technical users and do not expose raw error details.
 
@@ -890,8 +962,8 @@ In the rendered list:
 
 - Each event appears as a **card** showing:
   - Event title
-  - “When” line (start → end)
-  - Optional “Where” line (from `Building Spaces`)
+  - "When" line (start → end)
+  - Optional "Where" line (from `Building Spaces`)
 - **The full description is hidden by default** to keep the list compact.
 - Clicking the **event title** toggles the full description **open/closed** underneath.
   - Titles are rendered as accessible, keyboard‑focusable links with `aria-expanded` updated as they toggle.
