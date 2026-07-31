@@ -130,6 +130,9 @@ session.
 
 ## Companion documents
 
+- **`PLAN.md`** — the active plan. Currently the calendar inversion: making
+  Google Calendar the source of truth for scheduling, with the sheet reduced to
+  intake and approval. Supersedes `TODO.md` for anything it covers.
 - **`PROGRESS.md`** — what is being worked on right now, and what's done. Read
   it at the start of a session; update it as work lands.
 - **`TODO.md`** — unordered idea inbox. Not a commitment or a plan.

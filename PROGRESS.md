@@ -16,8 +16,11 @@ Nothing currently in flight.
 
 ## Up next
 
-No item selected yet. Candidates are in `TODO.md`; the three flagged
-`[structural]` there are the ones that make everything after them cheaper.
+**`PLAN.md` — Calendar Inversion**, Phase 0 (tooling foundation): clasp,
+`appsscript.json`, `setupTriggers()`, Node test harness, lint/test CI.
+
+The plan has three open questions in it that want answers before Phase 2, but
+Phases 0 and 1 aren't blocked on them.
 
 ---
 
