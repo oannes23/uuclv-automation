@@ -4,7 +4,7 @@ Working state of the repo. Read this at the start of a session; update it as
 work lands. New ideas go in `TODO.md`, not here — this file only tracks things
 that are actually being worked on or are finished.
 
-Last updated: 2026-07-30
+Last updated: 2026-12-05
 
 ---
 
@@ -16,15 +16,26 @@ Nothing currently in flight.
 
 ## Up next
 
-**`PLAN.md` — Calendar Inversion**, Phase 0 (tooling foundation): clasp,
-`appsscript.json`, `setupTriggers()`, Node test harness, lint/test CI.
+**`PLAN.md` — Calendar Inversion**, Phase 0 (tooling + staging): clasp logged
+in as automation@uuclv.org, `appsscript.json`, staging spreadsheet via
+`clasp create`, `setupTriggers()`, Node test harness, lint/test CI.
 
-The plan has three open questions in it that want answers before Phase 2, but
-Phases 0 and 1 aren't blocked on them.
+Blocked on the user: enabling the Apps Script API for automation@ and running
+`clasp login` as that account.
+
+Open questions Q1 (private events on site) and Q2 (padding vs. room resources)
+don't block Phase 0. Q2 is settled by the Phase 1 resource spike.
 
 ---
 
 ## Completed
+
+### 2026-12-05 — Design Q&A, plan revised
+Recorded 20 decisions in `PLAN.md`: one branching form built from code,
+all-day/multi-day support, 12-month repeat cap, Workspace room resources
+replacing the Building calendar, hashtags for advertising tags, approval
+allowlist, approval emails, automation@ ownership, staging environment, no
+backfill. Fixed the UUCLV misexpansion in `CLAUDE.md` (Las Vegas, not PA).
 
 ### 2026-07-30 — Repo assessment + working docs
 Read through the live system after a long gap. Wrote `CLAUDE.md` (architecture,
