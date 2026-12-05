@@ -10,7 +10,14 @@ Last updated: 2026-12-05
 
 ## In progress
 
-Nothing currently in flight.
+**Phase 0 — tooling + staging.** *Written in the repo and pushed to staging; nothing in production changed.*
+
+- [x] clasp 3.4.1 logged in as automation@uuclv.org
+- [x] Staging spreadsheet + bound script created (`uuclv-events/.clasp.staging.json`)
+- [x] `appsscript.json`: V8, America/Los_Angeles, Calendar v3, explicit scopes; pushed
+- [ ] Run `ping` once in the staging editor to grant permissions (user)
+- [ ] `setupTriggers()`
+- [ ] Node test harness + lint/test CI
 
 ---
 
@@ -19,9 +26,6 @@ Nothing currently in flight.
 **`PLAN.md` — Calendar Inversion**, Phase 0 (tooling + staging): clasp logged
 in as automation@uuclv.org, `appsscript.json`, staging spreadsheet via
 `clasp create`, `setupTriggers()`, Node test harness, lint/test CI.
-
-Blocked on the user: enabling the Apps Script API for automation@ and running
-`clasp login` as that account.
 
 No open design questions. The Phase 1 room-resource spike (risk R1) gates
 Phase 3.
