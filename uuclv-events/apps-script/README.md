@@ -23,7 +23,7 @@ Run these from `uuclv-events/`, logged in to clasp as automation@uuclv.org
 (`npx @google/clasp@3 show-authorized-user` shows which account):
 
 ```sh
-npx @google/clasp@3 -P .clasp.staging.json push --force
+npm run push:staging     # = clasp -P .clasp.staging.json push --force
 ```
 
 `--force` is required whenever `appsscript.json` changed. Without it clasp
@@ -33,6 +33,27 @@ asks for confirmation, and a non-interactive shell skips the push silently
 If `appsscript.json` adds scopes or services, open the script editor, run
 `ping` once, and approve the permission prompt as automation@uuclv.org.
 Triggers keep failing until someone does.
+
+## Tests
+
+```sh
+npm test
+```
+
+Node's built-in test runner, no dependencies, no `npm install`. CI runs it
+on every push touching `uuclv-events/`. `test/load-apps-script.js` loads all
+`apps-script/*.js` into one shared `vm` context, the way Apps Script runs
+them, and tests pass fakes in place of `ScriptApp`, `CalendarApp` and the
+other Google services. Pure logic (repeat rules, date math, hashtag parsing)
+should live in functions that take their Google dependencies as arguments so
+it can be tested this way.
+
+## Triggers
+
+Triggers are declared in `TRIGGER_SPECS_` (`Triggers.js`). After changing
+that list, run `setupTriggers` from the editor **as automation@uuclv.org**.
+It removes and reinstalls everything. If any entry is invalid, it fails
+before deleting anything.
 
 ## Conventions
 

@@ -10,10 +10,15 @@ the source of truth for code that actually *executes elsewhere*: in Google Apps
 Script projects bound to spreadsheets, and in `<script>` blocks pasted into the
 church website's iframes.
 
-**There is no build, no test suite, no package manager, and no deployment
-pipeline.** Nothing in this repo runs on the machine you're working on. Changes
-reach production by a human copy-pasting them into the Google Apps Script editor
-or into the website CMS.
+**Production still has no deployment pipeline.** The live `uuclv-events/Code.gs`
+reaches production by a human pasting it into the Apps Script editor, and
+`events.js` by pasting into the website CMS.
+
+**The rewrite (`PLAN.md`) is different:** its code lives in
+`uuclv-events/apps-script/`, deploys to a staging spreadsheet with clasp
+(logged in as automation@uuclv.org), and has a Node test suite
+(`cd uuclv-events && npm test`, built-ins only, no `npm install`) that CI runs.
+See `uuclv-events/apps-script/README.md`.
 
 ## Directory map
 

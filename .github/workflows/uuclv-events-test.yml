@@ -1,0 +1,25 @@
+name: uuclv-events tests
+
+on:
+  push:
+    paths: ['uuclv-events/**', '.github/workflows/uuclv-events-test.yml']
+  pull_request:
+    paths: ['uuclv-events/**', '.github/workflows/uuclv-events-test.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: uuclv-events
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+      # No npm install: the tests use only Node built-ins. No Google
+      # credentials ever reach CI.
+      - run: npm test
