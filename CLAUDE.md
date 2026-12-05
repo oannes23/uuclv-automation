@@ -5,7 +5,7 @@ Guidance for Claude Code when working in this repository.
 ## What this repo is
 
 A **snippet-and-documentation repo** for automation running inside the UUCLV
-(Unitarian Universalist Church of the Lehigh Valley) Google Workspace. It holds
+(Unitarian Universalist Congregation of Las Vegas) Google Workspace. It holds
 the source of truth for code that actually *executes elsewhere*: in Google Apps
 Script projects bound to spreadsheets, and in `<script>` blocks pasted into the
 church website's iframes.
@@ -73,6 +73,9 @@ no website calendar entry.
 - **`Config!F2` (Filter Repeating)** is a `TRUE`/`FALSE` *string* toggle read by
   every view formula's outer `IF(EXACT(...))`.
 - **Calendar IDs are never committed.** They live only in the `Config` tab.
+- **Timezone is `America/Los_Angeles` everywhere, and that is correct** — the
+  congregation is in Las Vegas, Nevada. (An earlier version of this file
+  misexpanded the acronym as a Pennsylvania church; don't reintroduce that.)
 - The `Skip Months` column (`T` on `Form Responses 2`) exists in `Code.gs` but
   is **not** documented in the README. Treat README column tables as possibly
   stale.
