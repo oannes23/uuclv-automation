@@ -23,8 +23,8 @@ in as automation@uuclv.org, `appsscript.json`, staging spreadsheet via
 Blocked on the user: enabling the Apps Script API for automation@ and running
 `clasp login` as that account.
 
-Open questions Q1 (private events on site) and Q2 (padding vs. room resources)
-don't block Phase 0. Q2 is settled by the Phase 1 resource spike.
+No open design questions. The Phase 1 room-resource spike (risk R1) gates
+Phase 3.
 
 ---
 
@@ -35,7 +35,9 @@ Recorded 20 decisions in `PLAN.md`: one branching form built from code,
 all-day/multi-day support, 12-month repeat cap, Workspace room resources
 replacing the Building calendar, hashtags for advertising tags, approval
 allowlist, approval emails, automation@ ownership, staging environment, no
-backfill. Fixed the UUCLV misexpansion in `CLAUDE.md` (Las Vegas, not PA).
+backfill. Then resolved the last two questions: private events never
+appear on the website (D21); setup/teardown padding dropped in favor of a
+yes/no flag for the admin (D22). Fixed the UUCLV misexpansion in `CLAUDE.md` (Las Vegas, not PA).
 
 ### 2026-07-30 — Repo assessment + working docs
 Read through the live system after a long gap. Wrote `CLAUDE.md` (architecture,

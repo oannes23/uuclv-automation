@@ -3,7 +3,7 @@
 The active plan. Supersedes the ad-hoc ordering in `TODO.md` for everything it
 covers. Track execution in `PROGRESS.md`.
 
-Status: **decisions recorded, not started** · Drafted 2026-07-31 · Revised 2026-12-05
+Status: **design settled, not started** · Drafted 2026-07-31 · Revised 2026-12-05
 
 ---
 
@@ -71,12 +71,12 @@ Recorded 2026-12-05 from the design Q&A. Each has a rationale and what it costs.
 | D7 | **No skip dates on the form.** Form says: email admin@uuclv.org for skips/cancellations; admin deletes those instances in Calendar. | Calendar UI already does this well; free-text dates from the form would be error-prone. | Admin does it by hand — which is exactly the editing model we want anyway. |
 | D8 | **Approver can edit the row before approving.** Before approval the sheet is truth; after, the calendar is. Edits to a row *after* approval do nothing (documented). | Lets the approver fix typos/times without a resubmission. | Must be clear in the README that post-approval changes happen in Calendar. |
 | D9 | **Email the submitter on approval**, from automation@uuclv.org, with the date(s) and rooms. | Closes the loop. | `MailApp` quota is ample for this volume. |
-| D10 | **Overlap warnings, location-aware, never blocking.** On approval, note on the Approval cell any existing event booking the *same room* within the padded window. Different rooms at the same time is normal and not flagged. | Overlapping events in different rooms are routine. | See R1: room resources may themselves decline a same-room conflict. |
+| D10 | **Overlap warnings, location-aware, never blocking.** On approval, note on the Approval cell any existing booking of the *same room* overlapping the event (via `Calendar.Freebusy.query` on the room resources, so admin-created bookings count too). Different rooms at the same time is normal and not flagged. | Overlapping events in different rooms are routine. | See R1: room resources may themselves decline a same-room conflict. |
 | D11 | **Approval locked to admin@, james@, automation@uuclv.org.** Enforced twice: sheet range protection on the Approval column, and the trigger checks the editor's email against an allowlist in `Config`. | Protection prevents casual edits; the trigger check catches anything protection misses. | Allowlist lives in `Config`, not code. |
 | D12 | **Calendar is the source of truth, including events the admin creates directly** with no form submission. These show on the website. | The form is a front door, not the database. | Events without a submission ID need metadata from somewhere → D13. |
 | D13 | **Advertising tags are hashtags in the event description:** `#flash`, `#worship`, `#social`. The cache reads them to route events to views, then strips them before the description reaches the website. | Editable in the Calendar UI; works for admin-created events too. | Tag vocabulary must be documented for the admin. Typos (`#flsh`) silently drop the tag — cache can flag unknown hashtags in a status column. |
 | D14 | **Audience = which calendar the event lives on**: Member, Public, or Private. Moving an event between calendars changes its audience. | It's the natural Calendar UI gesture. | Private events need a new **Private** calendar (replaces the role of the Building calendar). |
-| D15 | **Rooms are Workspace calendar resources**, booked as attendees on the single event. The Building calendar is retired. | One event per booking instead of two copies that drift; Google shows room availability natively. | Needs an admin guide: how to see room schedules and book/move rooms in Calendar. See R1, Q2. |
+| D15 | **Rooms are Workspace calendar resources**, booked as attendees on the single event. The Building calendar is retired. | One event per booking instead of two copies that drift; Google shows room availability natively. | Needs an admin guide: how to see room schedules and book/move rooms in Calendar. See R1. |
 | D16 | **Everything owned by automation@uuclv.org**: script, triggers, form, calendars. | Survives any volunteer leaving. | Setup must be done signed in as automation@. |
 | D17 | **Timezone `America/Los_Angeles`** (Las Vegas). | Correct as-is. | — |
 | D18 | **No backfill.** Freeze old forms at cutover; hand-recreate the few live repeating series with a written guide; future one-shots on the old Building calendar are recreated or left to age out (decide at cutover). | Few enough series that a migration script is more risk than value. | Short manual cutover window. |
@@ -85,34 +85,14 @@ Recorded 2026-12-05 from the design Q&A. Each has a rationale and what it costs.
 
 ---
 
-## Open questions
+## Resolved questions
 
-**Q1 — Private events on the website.** Options:
-(a) Omit private events from all views.
-(b) Show them anonymized — "Private event · Fellowship Hall · 2–5 pm", no name
-or description — on a members-facing view only.
-(c) Show them in `All Upcoming` as-is (today's behavior).
-Recommendation: **(b)**, or (a) if no members-facing page is actually
-access-controlled. Reasoning: the burglary risk
-is low and arguably inverted (published bookings show when the building is
-*occupied*; empty periods are predictable anyway), but **renter privacy is real** —
-recovery groups, memorials, and private rentals have legitimate reasons not to be
-named publicly. Rejects (c).
+Recorded 2026-12-05.
 
-**Q2 — Setup/teardown padding with room resources.** A Calendar event has one
-time range, so the padded room window and the displayed event time can't both
-live on one event. Options:
-(a) Event books rooms at its real time; padding stored as an extended property
-and shown in the description ("Setup: 1 hour before/after"). Overlap checks
-(D10) use padded windows. Room calendars don't *visibly* show padding.
-(b) Separate "Setup — X" / "Teardown — X" events on the Private calendar booking
-the same rooms. Visible padding, but they don't move when the admin moves the
-main event, and the cache must filter them out.
-Recommendation: **(a)**. Simplest admin model; drift is limited to padding, and
-approval-time checks still catch padded conflicts. Weak spot: someone booking a
-room directly in Calendar won't see the padding.
-
----
+| # | Decision | Rationale | Cost / implication |
+|---|----------|-----------|--------------------|
+| D21 | **Private events never appear on the website.** They live on the Private calendar, which the cache does not read for any view. Same as today, where private requests only get a building reservation. | No page on uuclv.org is login-protected, so a "members-only" anonymized view would be public anyway. Renter privacy (recovery groups, memorials, rentals) outweighs the convenience of showing building occupancy. Burglary risk was judged low either way. | Members can't see building occupancy on the site. Room availability stays visible to Workspace accounts through the room resource calendars. |
+| D22 | **Setup/teardown padding is dropped.** The form asks yes/no: *"Do you need extra time before or after your event to set up or clean up?"* A yes gets flagged for the admin (a note on the Approval cell and in the approval email to admin), who adjusts the room booking by hand. Events book rooms at their real time only. | Ease of use beats this feature. A Calendar event has one time range, so padding would mean either a hidden buffer or separate setup events that drift when the main event moves. | Room calendars don't show setup buffers unless the admin adds them. Overlap warnings check the event's own time only. |
 
 ## Risks
 
@@ -162,9 +142,8 @@ No production change.
 - Create Member / Public / Private calendars in staging, owned by automation@.
 - **Spike R1**: book overlapping same-room and different-room events, one-shot
   and recurring, via `Calendar.Events.insert`; record exactly what resources do.
-- Decide Q2 based on the spike.
 
-**Exit:** R1 behavior documented in this file; Q2 decided.
+**Exit:** R1 behavior documented in this file.
 
 ### Phase 2 — Form + intake
 
@@ -182,8 +161,8 @@ correct previews.
 
 - On Approved: allowlist check (D11); create one event on the audience's
   calendar with rooms as attendees, hashtags in description, extended
-  properties (`uuclvSubmissionId`, padding, approver); recurrence via RRULE.
-- Read room `responseStatus`; note declines (R1). Padded overlap warnings (D10).
+  properties (`uuclvSubmissionId`, approver, setup-time flag); recurrence via RRULE.
+- Read room `responseStatus`; note declines (R1). Same-room overlap warnings (D10). Setup-time flag note (D22).
 - Approval email (D9).
 - Handle multi-row paste approval (no reliance on `e.value`).
 - Event link written back to the row.
@@ -192,7 +171,7 @@ correct previews.
 
 ### Phase 4 — Event Cache + views
 
-- `rebuildEventCache_()`: list Member/Public(/Private per Q1) calendars,
+- `rebuildEventCache_()`: list Member and Public calendars (never Private, D21),
   `singleEvents: true`, now → +12 months. Parse and strip hashtags. Rooms from
   resource attendees. Write the existing 14-column shape so `events.js` is
   unchanged.
