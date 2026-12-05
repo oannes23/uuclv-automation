@@ -15,9 +15,10 @@ Last updated: 2026-12-05
 - [x] clasp 3.4.1 logged in as automation@uuclv.org
 - [x] Staging spreadsheet + bound script created (`uuclv-events/.clasp.staging.json`)
 - [x] `appsscript.json`: V8, America/Los_Angeles, Calendar v3, explicit scopes; pushed
-- [ ] Run `ping` once in the staging editor to grant permissions (user)
-- [ ] `setupTriggers()`
-- [ ] Node test harness + lint/test CI
+- [x] Ran `ping` in the staging editor: effective user automation@, America/Los_Angeles, Calendar API reachable
+- [x] `setupTriggers()`: declarative, validated, idempotent; pushed to staging (spec list empty until handlers exist)
+- [x] Node test harness (6 tests passing) + GitHub Action. ESLint left out on purpose: it would add npm dependencies to maintain, for little gain at this size.
+- [ ] Push to GitHub and confirm CI goes green
 
 ---
 
