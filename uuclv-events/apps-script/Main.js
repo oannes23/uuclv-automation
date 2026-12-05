@@ -13,6 +13,6 @@ function ping() {
   const who = Session.getEffectiveUser().getEmail();
   const tz = Session.getScriptTimeZone();
   const cal = Calendar.CalendarList.list({ maxResults: 1 });
-  Logger.log('ping ok: effective user %s, timezone %s, calendar API reachable (%s calendars visible in first page)',
-    who, tz, (cal.items || []).length);
+  Logger.log('ping ok: effective user ' + who + ', timezone ' + tz +
+    ', calendar API reachable (' + (cal.items || []).length + ' calendar(s) in first page)');
 }
