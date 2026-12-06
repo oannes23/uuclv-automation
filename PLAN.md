@@ -32,6 +32,10 @@ wins, and the admin edits it there directly.
                                            events.js via gviz -> website
 ```
 
+**Out of scope:** rentals and the office's other processes. They stay
+outside this system, and the admin guide covers only event requests and the
+church calendar.
+
 ### Why the website still reads a sheet
 
 `events.js` keeps reading a sheet tab via `gviz` and does not change. Reading

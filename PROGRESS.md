@@ -69,7 +69,7 @@ Phase 2 complete in staging.
 **Admin guide.** `uuclv-events/docs/admin-guide.md` (DRAFT), published with
 `scripts/publish-docs.sh staging` to "STAGING – UUCLV Events: Admin Guide" in
 the Admin › Automation folder. Drive scope + Drive API added for this.
-- [ ] James checks the Doc's formatting (tables, headings) after Drive's Markdown conversion
+- [x] Formatting checked by James: Drive's Markdown conversion is good. Comments are read with `listDocComments`
 - [ ] Section 10 (website) once Phase 4 exists; screenshots of the Approval dropdown and a crossed-out room
 
 ---

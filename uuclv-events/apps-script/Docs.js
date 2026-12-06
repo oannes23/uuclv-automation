@@ -59,3 +59,23 @@ function docsFolderId_(ss, config) {
   setConfigValue_(ss, 'Docs folder ID', folders[0].id);
   return folders[0].id;
 }
+
+/**
+ * Read-only: the comments on a published guide, for folding into the
+ * Markdown. key as in publishDoc, e.g. 'admin-guide'.
+ */
+function listDocComments(key) {
+  const id = readConfig_(SpreadsheetApp.getActive())[docConfigLabel_(key).toLowerCase()];
+  if (!id) throw new Error('No Doc published yet for "' + key + '".');
+  const res = Drive.Comments.list(id, {
+    fields: 'comments(content,quotedFileContent(value),resolved,author(displayName),createdTime,replies(content,author(displayName)))',
+    pageSize: 100,
+  });
+  const comments = res.comments || [];
+  if (!comments.length) return report_('No comments.');
+  return report_(comments.map(function (c) {
+    const head = (c.resolved ? '[resolved] ' : '') + c.author.displayName + ' on "' +
+      ((c.quotedFileContent && c.quotedFileContent.value) || '(whole document)') + '": ' + c.content;
+    return [head].concat((c.replies || []).map(function (r) { return '  ↳ ' + r.author.displayName + ': ' + r.content; })).join('\n');
+  }).join('\n\n'));
+}

@@ -127,7 +127,7 @@ Common tasks:
 - **Move an event to another calendar:** in the edit screen, change the calendar name shown under the event details (for example, from UUCLV Members and Friends to UUCLV Public Events).
 - **Add an event without a form:** click the date, choose **More options**, pick one of the three calendars, add a room, and add any advertising tags to the description.
 
-**Changing the spreadsheet never changes the calendar.** If you set an approved row back to Pending or Rejected, Notes reminds you that the event is still on the calendar. Delete it in Calendar if it's cancelled.
+**Changing the spreadsheet never changes the calendar.** If you set an approved row back to Pending or Rejected, the Notes column reminds you that the event is still on the calendar. Delete it in Calendar if it's cancelled.
 
 ## 9. Seeing what's booked in each room
 
