@@ -114,6 +114,9 @@ Recorded 2026-12-05.
   `recurringEventId` set. Identify occurrences by start date, never position,
   and when deleting, delete masters only. In the Calendar UI, a booking a room
   declined shows struck through: note this in the admin guide.
+  Freebusy on a room reflects a new or deleted booking only after a few
+  seconds (seen 2026-12-05): fine for previews, but don't create and then
+  immediately check in the same run.
 - **R1b — Automatic room replacement.** On by default for meeting-space
   resources: Google silently swaps a declined room for a "similar" one. Turned
   off as step 1 of `uuclv-events/docs/setup-room-resources.md`.
@@ -163,14 +166,15 @@ No production change.
 ### Phase 2 — Form + intake
 
 - `buildForm()` creates the branching form (D1–D7) and links it to the sheet.
-- Intake columns looked up by header name, never position. `verifyFormSchema()`
+- Intake columns looked up by header name, never position. `verifyIntakeSchema()`
   fails loudly on drift.
 - Submission ID per row; **pattern preview column** listing the next ~6 dates
   so the approver sanity-checks the repeat rule before approving.
 - `setupSheets()`: Config tab, approval validation + protection (D11).
 
 **Exit:** test submissions of every branch land correctly in staging with
-correct previews.
+correct previews. ✔ 2026-12-05, except approval protection, moved to Phase 3
+where the edit trigger enforces the same allowlist.
 
 ### Phase 3 — Approval → Calendar
 

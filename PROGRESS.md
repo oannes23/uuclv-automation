@@ -41,13 +41,26 @@ Phase 1 complete in staging.
 - Staging script linked to it, API-executable deployment created, verified
   with `clasp run ping` and `clasp run setupSheets`.
 
+**Phase 2 — form + intake.** *Staging verified.*
+
+- [x] Schedule logic (`Schedule.js`): answers to dates, RRULEs, 12-month cap, validation, plain-English descriptions
+- [x] Advertising hashtags (`Tags.js`): #flash, #sunday, #social
+- [x] Form as a declarative spec (`Form.js`); `buildForm()` built the staging form and Intake tab; James submitted test rows of several kinds, "very easy"
+- [x] Intake handler (`Intake.js`): header-keyed columns, submission IDs, Pending default, Preview with errors, schedule, dates, room conflicts from freebusy, setup-time flag
+- [x] `onIntakeSubmit` trigger installed in staging (owned by automation@); `refreshIntake()` reprocesses all Pending rows; `listIntake()` lets Claude read previews via `clasp run`
+- [x] Live room-conflict check: a temporary booking on STAGING Worship Hall showed up in the matching row's preview, and cleared after deletion
+- [ ] A fresh form submission processed by the trigger (not just by `refreshIntake`)
+- [ ] Form opened signed out in a private window, to confirm non-Workspace members can submit
+
+Deferred to Phase 3: approval protection (D11), and re-previewing a Pending
+row automatically when an approver edits it (until then, run `refreshIntake`).
+
 ---
 
 ## Up next
 
-**Phase 2: form + intake.** `buildForm()`, header-keyed intake columns,
-   submission IDs, a preview column showing upcoming dates and room conflicts
-   (D23).
+**Phase 3: approval → Calendar.** Edit trigger with the approver allowlist,
+event creation with rooms as attendees, declined-date notes, approval email.
 
 ---
 

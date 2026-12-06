@@ -18,7 +18,7 @@
  *   { handler: 'name', type: 'everyMinutes', minutes: 1 | 5 | 10 | 15 | 30 }
  */
 const TRIGGER_SPECS_ = [
-  // Phase 2: { handler: 'onIntakeSubmit', type: 'formSubmit' },
+  { handler: 'onIntakeSubmit', type: 'formSubmit' }, // Phase 2
   // Phase 3: { handler: 'onApprovalEdit', type: 'edit' },
   // Phase 4: { handler: 'rebuildEventCache', type: 'everyMinutes', minutes: 15 },
 ];
