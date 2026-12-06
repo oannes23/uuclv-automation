@@ -135,7 +135,17 @@ In Google Calendar, next to **Other calendars** on the left, click **+**, then *
 
 ## 10. The website
 
-*This section will be written when the website connection is finished. In short: the website shows events from the Members and Friends and Public calendars, updated about every 15 minutes. Private events never appear.*
+The website's event lists come from the **UUCLV Members and Friends** and **UUCLV Public Events** calendars, covering the next 12 months. Events on **UUCLV Private Events** never appear.
+
+- **Updates are automatic, about every 15 minutes.** To update right away, open the **Website** tab of the UUCLV Events spreadsheet and tick **Refresh the website now**. The box unticks itself when it's done, and **Last refreshed** changes.
+- **A repeating event shows once,** at its next date, so a weekly group doesn't fill the list.
+- **Where** shows the rooms that accepted the booking. A room that said no isn't shown for that date. For an off-site event with no room, it shows the event's **Location**, such as an address.
+- **The lists:**
+  - **All Upcoming:** the next 20 events.
+  - **Members** and **Public:** the next 10 from each calendar.
+  - **Flash**, **Worship** and **Socials:** the next 20 events tagged `#flash`, `#sunday` and `#social`.
+
+**Things to check:** the **Website** tab lists anything that looks wrong. For example, a tag that isn't one of the three (*"#flsh is not a known tag"*), or a room that said no to a date. Fix these in Google Calendar, and the list clears at the next refresh.
 
 ## 11. When something goes wrong
 

@@ -19,8 +19,8 @@
  */
 const TRIGGER_SPECS_ = [
   { handler: 'onIntakeSubmit', type: 'formSubmit' }, // Phase 2
-  { handler: 'onApprovalEdit', type: 'edit' }, // Phase 3
-  // Phase 4: { handler: 'rebuildEventCache', type: 'everyMinutes', minutes: 15 },
+  { handler: 'onSpreadsheetEdit', type: 'edit' }, // Phase 3 approvals, Phase 4 refresh checkbox
+  { handler: 'rebuildEventCache', type: 'everyMinutes', minutes: 15 }, // Phase 4
 ];
 
 const ALLOWED_TRIGGER_MINUTES_ = [1, 5, 10, 15, 30];

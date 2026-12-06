@@ -99,6 +99,8 @@ Recorded 2026-12-05.
 | D22 | **Setup/teardown padding is dropped.** The form asks yes/no: *"Do you need extra time before or after your event to set up or clean up?"* A yes gets flagged for the admin (a note on the Approval cell and in the approval email to admin), who adjusts the room booking by hand. Events book rooms at their real time only. | Ease of use beats this feature. A Calendar event has one time range, so padding would mean either a hidden buffer or separate setup events that drift when the main event moves. | Room calendars don't show setup buffers unless the admin adds them. Overlap warnings check the event's own time only. |
 | D23 | **Rooms are the authority on conflicts.** Room resources accept or decline each booking themselves (R1). The script previews clashes at submission with freebusy on the rooms, notes declined dates on the row after approval, and the cache names a room only for dates it accepted. | Google already enforces same-room conflicts per date, including bookings the admin makes by hand, so the script reports rather than re-implements. | A series with too many clashes is declined whole. Two Pending requests don't warn about each other; the second is declined once the first is approved. |
 | D24 | **No email on rejection.** Setting Rejected sends nothing; the admin contacts the person directly. | So the office can explain why and offer alternatives; a form-letter rejection lands badly in a congregation. | The admin guide says so; nothing in the code sends on Rejected. |
+| D25 | **The website reads a separate feed spreadsheet** ("UUCLV Events – Website Feed"), owned by automation@, link-viewable, holding only the website's lists. The Intake spreadsheet is shared only with approvers. | gviz can read *any* tab of a link-shared spreadsheet, so sharing the intake spreadsheet exposed submitter emails, private requests and Config to anyone reading the page source. (Today's production sheet has the same exposure.) | At cutover each website embed's `sheetId` changes; `events.js` code doesn't. Nothing private may ever be written to the feed. |
+| D26 | **Each repeating series appears once per list, at its next date.** | A weekly group would otherwise fill a 10–20 row list. Replaces the TRUE/FALSE "Filter Repeating" switch. | The series' next date *that matches the list* counts (e.g. its next #flash date). |
 
 ## Risks
 
@@ -201,13 +203,17 @@ where the edit trigger enforces the same allowlist.
 
 ### Phase 4 — Event Cache + views
 
-- `rebuildEventCache_()`: list Member and Public calendars (never Private, D21),
-  `singleEvents: true`, now → +12 months. Parse and strip hashtags. Rooms from
-  resource attendees. Write the existing 14-column shape so `events.js` is
-  unchanged.
-- View tabs become one-line `QUERY`s over the cache, installed by
-  `setupSheets()`. Fix the silent 20-row truncation.
-- 15-min trigger + "Refresh now" menu (D20).
+- `rebuildEventCache()`: list Member and Public calendars (never Private, D21),
+  `singleEvents: true`, now → +12 months. Parse and strip hashtags; Calendar
+  HTML descriptions to text. Rooms only where accepted (D23), else Location.
+  Private "Event Cache" tab for checking.
+- The script writes the view tabs itself (`VIEW_SPECS_`) into the feed
+  spreadsheet (D25), in the existing 14-column shape so `events.js` is
+  unchanged; one entry per series (D26). No formulas to paste.
+- 15-min trigger. "Refresh now" is a checkbox on the private Website tab
+  rather than a menu: a menu runs as the clicker (a full permission prompt for
+  the admin), while the checkbox fires automation@'s edit trigger. The tab
+  also lists things to check (unknown hashtags, declined rooms).
 
 **Exit:** admin edits in staging calendars appear in staging views within 15 min.
 

@@ -73,13 +73,21 @@ the Admin › Automation folder. Drive scope + Drive API added for this.
 - [x] Formatting checked by James: Drive's Markdown conversion is good. Comments are read with `listDocComments`
 - [ ] Section 10 (website) once Phase 4 exists; screenshots of the Approval dropdown and a crossed-out room
 
+**Phase 4 — Event Cache + website feed.** *Built in staging.*
+
+- [x] D25 separate feed spreadsheet, D26 one entry per series (James, 2026-12-05)
+- [x] `Website.js`: cache from Member + Public calendars, view tabs written by the script into the feed, Website status tab with refresh checkbox and things to check; 15-min trigger
+- [x] Staging feed created in Admin › Automation, link-viewable; read anonymously via gviz exactly as events.js does; the private spreadsheet returns a sign-in page
+- [ ] Exit test: edit an event in a staging calendar, tick "Refresh the website now", see the change in the feed
+- [ ] Point a copy of events.js at the staging feed in a local HTML page and look at it
+
 ---
 
 ## Up next
 
-**Phase 4: Event Cache + views.** Rebuild a cache tab from the three
-calendars every 15 minutes (series expanded, exceptions not double-counted,
-rooms named only where they accepted), then the QUERY-based view tabs.
+**Phase 5: cutover.** Production spreadsheet, calendars and rooms; share
+calendars with admin@; recreate existing series by hand; switch website
+embeds to the production feed; publish the final admin guide.
 
 ---
 

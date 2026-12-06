@@ -25,6 +25,8 @@ const CONFIG_DEFAULTS_ = [
   ['Approvers', 'admin@uuclv.org, james@uuclv.org, automation@uuclv.org', 'Only these accounts may set an event to Approved. Separate with commas.'],
   ['Admin email', 'admin@uuclv.org', 'Receives notes about setup-time requests and other things needing a human.'],
   ['Form ID', '', 'Set by buildForm. The event request form linked to the Intake tab.'],
+  ['Feed spreadsheet ID', '', 'Set by createFeedSpreadsheet. The public spreadsheet the website reads; holds only event lists.'],
+  ['Docs folder ID', '', 'The Admin "Automation" Drive folder for guides and the feed. Found by name if blank.'],
 ];
 
 const ROOMS_HEADER_ = ['Room', 'Resource email', 'Notes'];

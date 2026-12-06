@@ -115,5 +115,6 @@ test('approvalEmail_: off-site single event is short', function () {
 test('the shipped TRIGGER_SPECS_ include the intake and approval handlers', function () {
   const handlers = gs.get('TRIGGER_SPECS_').map(function (t) { return t.handler + ':' + t.type; });
   assert.ok(handlers.indexOf('onIntakeSubmit:formSubmit') !== -1);
-  assert.ok(handlers.indexOf('onApprovalEdit:edit') !== -1);
+  assert.ok(handlers.indexOf('onSpreadsheetEdit:edit') !== -1);
+  assert.ok(handlers.indexOf('rebuildEventCache:everyMinutes') !== -1);
 });

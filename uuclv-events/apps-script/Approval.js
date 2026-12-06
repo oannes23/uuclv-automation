@@ -2,7 +2,7 @@
  * Approval: setting a row to Approved puts the event on the calendar
  * (PLAN.md Phase 3).
  *
- * onApprovalEdit (installable edit trigger, runs as automation@) looks at
+ * onIntakeEdit_ (via the onSpreadsheetEdit trigger, runs as automation@) looks at
  * every row an edit touched, so pasting "Approved" down many rows works; it
  * never relies on e.value, which is empty for multi-cell edits.
  *
@@ -286,9 +286,18 @@ function handleApprovalState_(ctx, config, rowNumber, values, editor) {
 // ---------------------------------------------------------------------------
 // Entry points
 
-/** Installable edit trigger (Triggers.js). */
-function onApprovalEdit(e) {
-  if (!e || !e.range || e.range.getSheet().getName() !== INTAKE_SHEET_) return;
+/**
+ * Installable edit trigger (Triggers.js), running as automation@: Intake
+ * edits here, the Website tab's refresh checkbox in Website.js.
+ */
+function onSpreadsheetEdit(e) {
+  if (!e || !e.range) return;
+  const name = e.range.getSheet().getName();
+  if (name === INTAKE_SHEET_) onIntakeEdit_(e);
+  else if (name === WEBSITE_SHEET_) handleWebsiteEdit_(e);
+}
+
+function onIntakeEdit_(e) {
   const ss = e.range.getSheet().getParent();
   const ctx = intakeContext_(ss);
   const firstRow = Math.max(2, e.range.getRow());
