@@ -31,14 +31,21 @@ Last updated: 2026-12-05
 
 Phase 1 complete in staging.
 
+**`clasp run` set up (2026-12-05).** Claude can run staging functions directly.
+- Google Cloud was enabled only for a new `Automation` organizational unit
+  holding automation@. The console's "you have cancelled your subscription"
+  error meant the Google Cloud service was off, not that Workspace lapsed.
+- Cloud project `uuclv-events`: **no billing account, and keep it that way**
+  (Workspace APIs Standard Tier is free and is throttled, never billed). Internal
+  OAuth consent screen, Desktop client at `~/.config/uuclv-events/client_secret.json`.
+- Staging script linked to it, API-executable deployment created, verified
+  with `clasp run ping` and `clasp run setupSheets`.
+
 ---
 
 ## Up next
 
-1. *Optional, recommended:* set up `clasp run` (one-time Google Cloud console
-   setup) so Claude can run staging functions directly instead of relaying
-   them through the user.
-2. **Phase 2: form + intake.** `buildForm()`, header-keyed intake columns,
+**Phase 2: form + intake.** `buildForm()`, header-keyed intake columns,
    submission IDs, a preview column showing upcoming dates and room conflicts
    (D23).
 
