@@ -18,7 +18,15 @@ Last updated: 2026-12-05
 - [x] Ran `ping` in the staging editor: effective user automation@, America/Los_Angeles, Calendar API reachable
 - [x] `setupTriggers()`: declarative, validated, idempotent; pushed to staging (spec list empty until handlers exist)
 - [x] Node test harness (6 tests passing) + GitHub Action. ESLint left out on purpose: it would add npm dependencies to maintain, for little gain at this size.
-- [ ] Push to GitHub and confirm CI goes green
+- [x] Pushed to GitHub (`3114027`)
+
+**Phase 1 — Workspace resources.** *Staging verified; production rooms created but unused.*
+
+- [x] Room resources created in the Admin console (5 real rooms, 2 STAGING); automatic room replacement off
+- [x] Config + Rooms tabs via `setupSheets()` in staging; STAGING rooms entered
+- [x] R1 experiment run, results recorded in `PLAN.md`; D23 adopted
+- [ ] `spikeCleanup()` and delete `Spike.js`
+- [ ] Staging Member / Public / Private calendars owned by automation@, IDs in Config
 
 ---
 

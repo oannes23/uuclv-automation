@@ -96,16 +96,21 @@ Recorded 2026-12-05.
 
 ## Risks
 
-- **R1 — Room resources auto-decline conflicts.** A room declines a one-off
-  booking that overlaps an existing one. For a repeating series, Google's
-  documented rule is that the room accepts only if it is free for at least half
-  the occurrences and conflicts on no more than 8; otherwise it **declines the
-  whole series** (support.google.com/calendar/answer/16107253, checked
-  2026-12-05). Whether an accepted series then declines just its conflicting
-  dates is unverified. Either way, D10's "warn, don't block" can become a block.
-  Mitigation: after creating an event, read each room attendee's
-  `responseStatus` and note any `declined` on the Approval cell. **Test in
-  staging before Phase 3 is built on it.**
+- **R1 — Room resources auto-decline conflicts. RESOLVED 2026-12-05 by the
+  staging experiment (`spikeRoomConflicts`, week of 2027-02-08):**
+
+  | Case | Room response |
+  |------|---------------|
+  | One-off, same room, overlapping | declined |
+  | One-off, different room, overlapping | accepted |
+  | Weekly x10, 1 date conflicts | series accepted, only the conflicting date declined |
+  | Weekly x10, all 10 conflict | whole series declined (Google's "free for at least half" rule) |
+
+  Outcome: rooms enforce real same-room conflicts per date and leave
+  different-room overlaps alone, which is the behavior we want. See D23.
+  Quirk: `Events.instances` listed the declined occurrence last rather than in
+  date order, so always identify declined occurrences by their start date,
+  never by position.
 - **R1b — Automatic room replacement.** On by default for meeting-space
   resources: Google silently swaps a declined room for a "similar" one. Turned
   off as step 1 of `uuclv-events/docs/setup-room-resources.md`.
@@ -150,7 +155,7 @@ No production change.
 - **Spike R1**: book overlapping same-room and different-room events, one-shot
   and recurring, via `Calendar.Events.insert`; record exactly what resources do.
 
-**Exit:** R1 behavior documented in this file.
+**Exit:** R1 behavior documented in this file. ✔ 2026-12-05.
 
 ### Phase 2 — Form + intake
 
