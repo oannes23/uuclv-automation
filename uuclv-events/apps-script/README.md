@@ -67,6 +67,25 @@ needs everything from the one-time setup to stay in place:
 every function meant to be run by hand ends with `return report_(summary)`,
 which both logs the summary and returns it.
 
+## Publishing the guides to Google Docs
+
+```sh
+scripts/publish-docs.sh staging
+```
+
+Guides are written as Markdown in `../docs/` and published one way to
+Google Docs in the Admin "Automation" folder (automation@ is Content Manager
+there). The first run creates the Doc and stores its ID in Config
+(`Doc ID: admin-guide`); later runs replace its content, keeping the same
+file and link. Drive converts the Markdown itself. Nobody should edit the Doc:
+the office comments on it, and changes go into the Markdown.
+
+This needs the full `drive` scope and the Drive API enabled in the
+`uuclv-events` Cloud project. The narrower `drive.file` can't create files in
+a folder the script didn't create. Consent is per Cloud project, so
+approving it in `clasp login --use-project-scopes` also covers the script
+editor and triggers.
+
 ## Tests
 
 ```sh

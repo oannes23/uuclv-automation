@@ -66,6 +66,12 @@ Phase 2 complete in staging.
 - [ ] Approve a row by choosing Approved in the sheet (the edit trigger), including pasting Approved down two rows
 - [ ] A non-approver setting Approved is put back to Pending (needs a second, non-approver account; optional)
 
+**Admin guide.** `uuclv-events/docs/admin-guide.md` (DRAFT), published with
+`scripts/publish-docs.sh staging` to "STAGING – UUCLV Events: Admin Guide" in
+the Admin › Automation folder. Drive scope + Drive API added for this.
+- [ ] James checks the Doc's formatting (tables, headings) after Drive's Markdown conversion
+- [ ] Section 10 (website) once Phase 4 exists; screenshots of the Approval dropdown and a crossed-out room
+
 ---
 
 ## Up next
