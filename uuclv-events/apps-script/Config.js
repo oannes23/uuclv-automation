@@ -24,6 +24,7 @@ const CONFIG_DEFAULTS_ = [
   ['Private calendar ID', '', 'Private events. Never shown on the website.'],
   ['Approvers', 'admin@uuclv.org, james@uuclv.org, automation@uuclv.org', 'Only these accounts may set an event to Approved. Separate with commas.'],
   ['Admin email', 'admin@uuclv.org', 'Receives notes about setup-time requests and other things needing a human.'],
+  ['Form ID', '', 'Set by buildForm. The event request form linked to the Intake tab.'],
 ];
 
 const ROOMS_HEADER_ = ['Room', 'Resource email', 'Notes'];
@@ -98,4 +99,17 @@ function roomsFromRows_(rows) {
   return rows
     .map(function (r) { return { name: String(r[0]).trim(), email: String(r[1]).trim() }; })
     .filter(function (r) { return r.name && r.email; });
+}
+
+/** Write a Config value by label, adding the row if it's missing. */
+function setConfigValue_(ss, label, value) {
+  const sheet = ss.getSheetByName(CONFIG_SHEET_);
+  if (!sheet) throw new Error('No Config tab. Run setupSheets first.');
+  const last = sheet.getLastRow();
+  const labels = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
+  const i = labels.findIndex(function (r) {
+    return String(r[0]).trim().toLowerCase() === label.trim().toLowerCase();
+  });
+  if (i === -1) sheet.appendRow([label, value, '']);
+  else sheet.getRange(i + 2, 2).setValue(value);
 }
