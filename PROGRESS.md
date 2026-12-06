@@ -56,14 +56,15 @@ Phase 1 complete in staging.
 
 Phase 2 complete in staging.
 
-**Phase 3 — approval → Calendar.** *Mostly verified in staging.*
+**Phase 3 — approval → Calendar.** *Verified in staging.*
 
 - [x] `Approval.js`: `onApprovalEdit` edit trigger (multi-row safe), approver allowlist from Config, event on the audience's calendar with rooms, hashtags and submission metadata, room answers noted per date, approval email (reply-to the office), setup-time email to Config "Admin email"
 - [x] Editing an answer on a Pending row refreshes its Preview (D7)
 - [x] `approveRow(n)` approves from clasp run; `protectApprovalColumn()` limits the column to the Approvers (run in staging)
 - [x] Live: monthly series approved over a deliberate clash; Social Hall declined only Jan 15, noted on the row and in the email. Multi-day all-day approved onto the Public calendar. Re-approving refused.
 - [x] Staging Config "Admin email" set to automation@ so test setup-time emails don't reach the real office
-- [ ] Approve a row by choosing Approved in the sheet (the edit trigger), including pasting Approved down two rows
+- [x] Approved from the sheet's dropdown (edit trigger): event created, room booked, email sent, Notes and link filled in
+- [ ] Pasting Approved into several rows at once (skipped for now; the code reads every touched row, untested live)
 - [ ] A non-approver setting Approved is put back to Pending (needs a second, non-approver account; optional)
 
 **Admin guide.** `uuclv-events/docs/admin-guide.md` (DRAFT), published with

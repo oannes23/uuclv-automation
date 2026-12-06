@@ -440,13 +440,15 @@ function verifyIntakeSchema() {
   return report_(lines.join('\n'));
 }
 
-/** Read-only: every request's ID, state, name and Preview, for checking from clasp run. */
+/** Read-only: every request's ID, state, name, Preview, Notes and event, for checking from clasp run. */
 function listIntake() {
   const ctx = intakeContext_(SpreadsheetApp.getActive());
   const last = ctx.sheet.getLastRow();
   if (last < 2) return report_('No requests yet.');
   return report_(ctx.sheet.getRange(2, 1, last - 1, ctx.width).getValues().map(function (r, i) {
     return 'Row ' + (i + 2) + ' ' + r[ctx.col.id] + ' [' + r[ctx.col.approval] + '] ' + r[ctx.col.name] +
-      ' (' + r[ctx.col.rooms] + ')\n  ' + String(r[ctx.col.preview]).replace(/\n/g, '\n  ');
+      ' (' + r[ctx.col.rooms] + ')\n  ' + String(r[ctx.col.preview]).replace(/\n/g, '\n  ') +
+      (r[ctx.col.notes] ? '\n  Notes: ' + String(r[ctx.col.notes]).replace(/\n/g, '\n         ') : '') +
+      (r[ctx.col.link] ? '\n  Event: ' + r[ctx.col.link] + ' (approved by ' + r[ctx.col.approvedBy] + ')' : '');
   }).join('\n'));
 }
