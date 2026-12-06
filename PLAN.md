@@ -96,13 +96,19 @@ Recorded 2026-12-05.
 
 ## Risks
 
-- **R1 — Room resources auto-decline conflicts.** By default a resource declines
-  a booking that overlaps an existing one, and recurring-series behavior
-  (decline the series vs. only the conflicting instances) is unverified. This
-  could turn D10's "warn, don't block" into a silent block. Mitigation: after
-  creating an event, read each room attendee's `responseStatus` and note any
-  `declined` on the Approval cell. **Must be tested in staging before Phase 3
-  is built on it.**
+- **R1 — Room resources auto-decline conflicts.** A room declines a one-off
+  booking that overlaps an existing one. For a repeating series, Google's
+  documented rule is that the room accepts only if it is free for at least half
+  the occurrences and conflicts on no more than 8; otherwise it **declines the
+  whole series** (support.google.com/calendar/answer/16107253, checked
+  2026-12-05). Whether an accepted series then declines just its conflicting
+  dates is unverified. Either way, D10's "warn, don't block" can become a block.
+  Mitigation: after creating an event, read each room attendee's
+  `responseStatus` and note any `declined` on the Approval cell. **Test in
+  staging before Phase 3 is built on it.**
+- **R1b — Automatic room replacement.** On by default for meeting-space
+  resources: Google silently swaps a declined room for a "similar" one. Turned
+  off as step 1 of `uuclv-events/docs/setup-room-resources.md`.
 - **R2 — No local verification.** Every phase is tested against staging first.
 - **R3 — Calendar churn is user-visible.** Subscribers see notifications. Use
   `Calendar.Events.patch`, never delete-and-recreate; send no attendee
@@ -136,9 +142,10 @@ No production change.
 
 ### Phase 1 — Workspace resources (manual, guided)
 
-- Create room resources in Admin console → Buildings and resources (staging
-  copies prefixed `STAGING`). Room list from the current form's checkbox
-  options.
+- Create room resources by following `uuclv-events/docs/setup-room-resources.md`:
+  Worship Hall, Social Hall, Library, Multigen Area, Parking Lot, plus
+  `STAGING Worship Hall` and `STAGING Social Hall` in a separate STAGING
+  building. Automatic room replacement turned off.
 - Create Member / Public / Private calendars in staging, owned by automation@.
 - **Spike R1**: book overlapping same-room and different-room events, one-shot
   and recurring, via `Calendar.Events.insert`; record exactly what resources do.
