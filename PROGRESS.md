@@ -25,19 +25,22 @@ Last updated: 2026-12-05
 - [x] Room resources created in the Admin console (5 real rooms, 2 STAGING); automatic room replacement off
 - [x] Config + Rooms tabs via `setupSheets()` in staging; STAGING rooms entered
 - [x] R1 experiment run, results recorded in `PLAN.md`; D23 adopted
-- [ ] `spikeCleanup()` and delete `Spike.js`
-- [ ] Staging Member / Public / Private calendars owned by automation@, IDs in Config
+- [x] Spike events cleaned up; `Spike.js` deleted from the repo and from staging
+- [x] Staging Member / Public / Private calendars created by `createMissingCalendars()`, owned by automation@, IDs in Config
+- [x] `scripts/push.sh` deploy wrapper (version stamp + clasp delete-skip workaround)
+
+Phase 1 complete in staging.
 
 ---
 
 ## Up next
 
-**`PLAN.md` — Calendar Inversion**, Phase 0 (tooling + staging): clasp logged
-in as automation@uuclv.org, `appsscript.json`, staging spreadsheet via
-`clasp create`, `setupTriggers()`, Node test harness, lint/test CI.
-
-No open design questions. The Phase 1 room-resource spike (risk R1) gates
-Phase 3.
+1. *Optional, recommended:* set up `clasp run` (one-time Google Cloud console
+   setup) so Claude can run staging functions directly instead of relaying
+   them through the user.
+2. **Phase 2: form + intake.** `buildForm()`, header-keyed intake columns,
+   submission IDs, a preview column showing upcoming dates and room conflicts
+   (D23).
 
 ---
 
