@@ -62,9 +62,21 @@ const NO_ROOM_ANSWER_ = 'None. The event is off-site or online.';
 const WEEK_ANSWERS_ = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Last'];
 
 /** Script-owned Intake columns: two before the form's columns, the rest after. */
-const INTAKE_LEFT_COLUMNS_ = ['Approval', 'Approved by'];
-const INTAKE_RIGHT_COLUMNS_ = ['Submission ID', 'Preview', 'Notes', 'Event link'];
+const COL_ = {
+  approval: 'Approval', approvedBy: 'Approved by',
+  id: 'Submission ID', preview: 'Preview', notes: 'Notes', link: 'Event link',
+};
+const INTAKE_LEFT_COLUMNS_ = [COL_.approval, COL_.approvedBy];
+const INTAKE_RIGHT_COLUMNS_ = [COL_.id, COL_.preview, COL_.notes, COL_.link];
+/** Columns Google Forms adds itself (collectEmail is on). */
+const FORM_COL_ = { timestamp: 'Timestamp', email: 'Email Address' };
 const APPROVAL_STATES_ = ['Pending', 'Approved', 'Rejected'];
+
+/** Data validation for the Approval column: a dropdown of APPROVAL_STATES_. */
+function approvalRule_() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(APPROVAL_STATES_, true)
+    .setAllowInvalid(false).build();
+}
 
 /**
  * The whole form as data. `next` on a page names the page to go to after it;
@@ -307,9 +319,7 @@ function setupIntakeSheet_(ss, form) {
   const right = sheet.getLastColumn() + 1;
   sheet.getRange(1, right, 1, INTAKE_RIGHT_COLUMNS_.length).setValues([INTAKE_RIGHT_COLUMNS_]);
 
-  const rule = SpreadsheetApp.newDataValidation().requireValueInList(APPROVAL_STATES_, true)
-    .setAllowInvalid(false).build();
-  sheet.getRange(2, 1, sheet.getMaxRows() - 1, 1).setDataValidation(rule);
+  sheet.getRange(2, 1, sheet.getMaxRows() - 1, 1).setDataValidation(approvalRule_());
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold');
   return sheet;
