@@ -9,6 +9,8 @@ const Q = gs.get('Q_');
 const KIND = gs.get('KIND_ANSWERS_');
 const FREQ = gs.get('FREQ_ANSWERS_');
 const AUD = gs.get('AUDIENCE_ANSWERS_');
+const MULTI = gs.get('MULTIDAY_ANSWERS_');
+const LENGTH = gs.get('REPEAT_LENGTH_ANSWERS_');
 const ROOMS = [{ name: 'Worship Hall', email: 'wh@resource' }, { name: 'Social Hall', email: 'sh@resource' }];
 const TODAY = '2026-12-05';
 const noFormat = function () { throw new Error('no Date values in these tests'); };
@@ -52,14 +54,24 @@ test('an all-day event with no last day is one day long', function () {
   assert.deepEqual(arr(r.errors), []);
 });
 
+test('a last date is ignored, with a warning, when the choice before it says there is none', function () {
+  const oneDay = request({ kind: KIND.allday, firstDay: '2027-02-06', multiDay: MULTI.no, lastDay: '2027-02-08' });
+  assert.equal(oneDay.schedule.last, '2027-02-06');
+  assert.match(oneDay.warnings[0], /says one day/);
+  const year = request({ kind: KIND.repeating, days: 'Tuesday', freq: FREQ.weekly, firstMeeting: '2027-01-05',
+    meetingStart: '19:00', meetingEnd: '20:00', repeatLength: LENGTH.year, lastMeeting: '2027-02-01' });
+  assert.equal(year.schedule.until, '2028-01-04');
+  assert.match(year.warnings[0], /says one year/);
+});
+
 test('a very long all-day event gets a warning', function () {
-  const r = request({ kind: KIND.allday, firstDay: '2027-02-06', lastDay: '2028-02-06' });
+  const r = request({ kind: KIND.allday, firstDay: '2027-02-06', multiDay: MULTI.yes, lastDay: '2028-02-06' });
   assert.match(r.warnings.join(' '), /lasts 366 days/);
 });
 
 test('a monthly repeat reads weeks; weekly repeats ignore a stray weeks answer', function () {
   const monthly = request({ kind: KIND.repeating, days: 'Sunday', freq: FREQ.monthly, weeks: 'First, Third',
-    firstMeeting: '2027-01-03', meetingStart: '10:00', meetingEnd: '11:30', lastMeeting: '2027-06-30' });
+    firstMeeting: '2027-01-03', meetingStart: '10:00', meetingEnd: '11:30', repeatLength: LENGTH.until, lastMeeting: '2027-06-30' });
   assert.deepEqual(arr(monthly.errors), []);
   assert.deepEqual(arr(monthly.schedule), { kind: 'repeating', freq: 'monthly', days: [0], weeks: [1, 3],
     first: '2027-01-03', until: '2027-06-30', capped: false, start: '10:00', end: '11:30' });
@@ -156,7 +168,7 @@ test('roomOutcome_ follows Google\'s room rule', function () {
 
 test('previewText_: problems first, then schedule, dates, conflicts and flags', function () {
   const r = request({ kind: KIND.repeating, days: 'Sunday', freq: FREQ.monthly, weeks: 'First, Third',
-    firstMeeting: '2027-01-03', meetingStart: '10:00', meetingEnd: '11:30', lastMeeting: '2027-03-31', setupTime: 'Yes' });
+    firstMeeting: '2027-01-03', meetingStart: '10:00', meetingEnd: '11:30', repeatLength: LENGTH.until, lastMeeting: '2027-03-31', setupTime: 'Yes' });
   const text = gs.previewText_(r, [{ room: 'Social Hall', dates: ['2027-02-07'], total: 6 }], []);
   assert.equal(text, [
     'The first and third Sunday of each month, 10:00 AM - 11:30 AM',
@@ -171,7 +183,7 @@ test('previewText_: problems first, then schedule, dates, conflicts and flags', 
 });
 
 test('previewText_: an all-day event spanning a booked day is one booking', function () {
-  const r = request({ kind: KIND.allday, firstDay: '2027-02-06', lastDay: '2027-02-07' });
+  const r = request({ kind: KIND.allday, firstDay: '2027-02-06', multiDay: MULTI.yes, lastDay: '2027-02-07' });
   const text = gs.previewText_(r, [{ room: 'Social Hall', dates: ['2027-02-07'], total: 2 }], []);
   assert.match(text, /^All day, Sat, Feb 6, 2027 through Sun, Feb 7, 2027\n/);
   assert.match(text, /the room will turn it down\.$/);

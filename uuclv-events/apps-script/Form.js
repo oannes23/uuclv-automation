@@ -24,6 +24,7 @@ const Q_ = {
   start: 'What time does it start?',
   end: 'What time does it end?',
   firstDay: 'First day of the event',
+  multiDay: 'Does the event last more than one day?',
   lastDay: 'Last day of the event',
   days: 'On which day(s) of the week?',
   freq: 'How often does it repeat?',
@@ -31,6 +32,7 @@ const Q_ = {
   firstMeeting: 'Date of the first meeting',
   meetingStart: 'What time does each meeting start?',
   meetingEnd: 'What time does each meeting end?',
+  repeatLength: 'How long should it keep repeating?',
   lastMeeting: 'Date of the last meeting',
   rooms: 'Which part(s) of the building will you use?',
   setupTime: 'Do you need extra time before or after your event to set up or clean up?',
@@ -51,6 +53,14 @@ const FREQ_ANSWERS_ = {
   biweekly: 'Every other week',
   monthly: 'Certain weeks of each month (like the 1st and 3rd Sunday)',
 };
+
+/*
+ * No date question is ever optional. Safari shows today's date in grey inside
+ * an empty date box, so "leave this blank" reads as "it's already filled in".
+ * Instead a required choice decides whether a (required) date page appears.
+ */
+const MULTIDAY_ANSWERS_ = { yes: 'Yes', no: 'No, just one day' };
+const REPEAT_LENGTH_ANSWERS_ = { year: 'For one year (the longest allowed)', until: 'Until a date I choose' };
 
 const AUDIENCE_ANSWERS_ = {
   member: 'Members and Friends',
@@ -117,12 +127,20 @@ function formSpec_(roomNames) {
         ],
       },
       {
-        id: 'allday', title: 'All-day event', next: 'common',
+        id: 'allday', title: 'All-day event',
         help: 'All-day events take up the whole day, so there is no start or end time to fill in.',
         items: [
           { type: 'date', title: Q_.firstDay, required: true },
-          { type: 'date', title: Q_.lastDay, required: false,
-            help: 'Leave this blank if the event is only one day.' },
+          { type: 'choice', title: Q_.multiDay, required: true, choices: [
+            { value: MULTIDAY_ANSWERS_.yes, goTo: 'alldayLast' },
+            { value: MULTIDAY_ANSWERS_.no, goTo: 'common' },
+          ] },
+        ],
+      },
+      {
+        id: 'alldayLast', title: 'Last day', next: 'common',
+        items: [
+          { type: 'date', title: Q_.lastDay, required: true },
         ],
       },
       {
@@ -151,9 +169,17 @@ function formSpec_(roomNames) {
           { type: 'date', title: Q_.firstMeeting, required: true },
           { type: 'time', title: Q_.meetingStart, required: true },
           { type: 'time', title: Q_.meetingEnd, required: true },
-          { type: 'date', title: Q_.lastMeeting, required: false,
-            help: 'Optional. Leave blank to repeat for a full year. Repeating events can be scheduled up to ' +
-              '12 months at a time. To keep going after that, fill out this form again.' },
+          { type: 'choice', title: Q_.repeatLength, required: true, choices: [
+            { value: REPEAT_LENGTH_ANSWERS_.year, goTo: 'common' },
+            { value: REPEAT_LENGTH_ANSWERS_.until, goTo: 'repeatUntil' },
+          ], help: 'Repeating events can be scheduled up to 12 months at a time. ' +
+            'To keep going after that, fill out this form again.' },
+        ],
+      },
+      {
+        id: 'repeatUntil', title: 'Last meeting',
+        items: [
+          { type: 'date', title: Q_.lastMeeting, required: true },
         ],
       },
       {
@@ -237,14 +263,15 @@ function buildForm() {
 }
 
 /**
- * STAGING ONLY. Unlink and close the current form, delete its Intake tab, and
- * build a fresh one. The old form stays in automation@'s Drive, renamed
+ * STAGING ONLY. Unlink and close the current form, rename its Intake tab to
+ * "OLD Intake <time>" (delete it by hand when done with it), and build a
+ * fresh one. The old form stays in automation@'s Drive, renamed
  * "OLD - ...", because deleting files would need a broader Drive permission.
  */
 function rebuildForm() {
   const ss = SpreadsheetApp.getActive();
   if (!/^staging\b/i.test(ss.getName().trim())) {
-    throw new Error('rebuildForm only runs in a STAGING spreadsheet. It deletes the Intake tab.');
+    throw new Error('rebuildForm only runs in a STAGING spreadsheet. It replaces the form and the Intake tab.');
   }
   const oldId = readConfig_(ss)['form id'];
   if (oldId) {
@@ -254,7 +281,7 @@ function rebuildForm() {
     old.setTitle('OLD - ' + old.getTitle());
     SpreadsheetApp.flush();
     const sheet = ss.getSheetByName(INTAKE_SHEET_);
-    if (sheet) ss.deleteSheet(sheet);
+    if (sheet) sheet.setName('OLD ' + INTAKE_SHEET_ + ' ' + Utilities.formatDate(new Date(), TIME_ZONE_, 'yyyy-MM-dd HH:mm'));
     setConfigValue_(ss, 'Form ID', '');
   }
   return buildForm();

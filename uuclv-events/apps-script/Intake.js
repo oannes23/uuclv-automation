@@ -95,11 +95,14 @@ function requestFromAnswers_(get, formatDate, rooms, today) {
     schedule = { kind: kind, date: date('date'), start: time('start'), end: time('end') };
   } else if (kind === 'allday') {
     const first = date('firstDay');
-    schedule = { kind: kind, first: first, last: date('lastDay') || first };
+    const last = optionalDate_(answerKey_(MULTIDAY_ANSWERS_, get('multiDay')) === 'no', date('lastDay'),
+      'The answer says one day, so the last day filled in was ignored.', warnings);
+    schedule = { kind: kind, first: first, last: last || first };
   } else if (kind === 'repeating') {
     const freq = answerKey_(FREQ_ANSWERS_, get('freq'));
     const first = date('firstMeeting');
-    const last = date('lastMeeting');
+    const last = optionalDate_(answerKey_(REPEAT_LENGTH_ANSWERS_, get('repeatLength')) === 'year', date('lastMeeting'),
+      'The answer says one year, so the last date filled in was ignored.', warnings);
     const cap = first ? capUntil_(first, last) : { until: last, capped: false };
     schedule = {
       kind: kind, freq: freq, days: parseDays_(get('days')),
@@ -155,6 +158,15 @@ function requestFromAnswers_(get, formatDate, rooms, today) {
     errors: errors,
     warnings: warnings,
   };
+}
+
+/**
+ * A last-date answer, unless the choice that leads to it says there isn't one
+ * (declined). Covers an approver who edits the date but not the choice.
+ */
+function optionalDate_(declined, value, ignoredMessage, warnings) {
+  if (declined && value) { warnings.push(ignoredMessage); return null; }
+  return declined ? null : value;
 }
 
 // ---------------------------------------------------------------------------

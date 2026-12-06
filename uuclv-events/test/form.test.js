@@ -27,11 +27,18 @@ test('kind answers branch to the right pages, and each branch ends at the common
   spec.pages.forEach(function (p) { byId[p.id] = p; });
   const kind = byId.main.items.filter(function (i) { return i.title === gs.get('Q_').kind; })[0];
   assert.deepEqual(arr(kind.choices.map(function (c) { return c.goTo; })), ['single', 'allday', 'repeat']);
+  const goTos = function (page) {
+    return arr([].concat.apply([], page.items.map(function (i) {
+      return (i.choices || []).map(function (c) { return c.goTo; }).filter(Boolean);
+    })));
+  };
   assert.equal(byId.single.next, 'common');
-  assert.equal(byId.allday.next, 'common');
-  // repeat -> (times | monthly -> times) -> common, by page order
+  assert.deepEqual(goTos(byId.allday), ['alldayLast', 'common']);
+  assert.equal(byId.alldayLast.next, 'common');
+  assert.deepEqual(goTos(byId.times), ['common', 'repeatUntil']);
+  // repeat -> (times | monthly -> times) -> (common | repeatUntil -> common), by page order
   const order = spec.pages.map(function (p) { return p.id; });
-  assert.deepEqual(arr(order), ['main', 'single', 'allday', 'repeat', 'monthly', 'times', 'common']);
+  assert.deepEqual(arr(order), ['main', 'single', 'allday', 'alldayLast', 'repeat', 'monthly', 'times', 'repeatUntil', 'common']);
 });
 
 test('answers the form produces are understood by the schedule and tag parsers', function () {
@@ -63,4 +70,10 @@ test('validateFormSpec_ catches broken specs', function () {
   assert.ok(errors.some(function (e) { return /Duplicate question title: "Event name"/.test(e); }));
   assert.ok(errors.some(function (e) { return /"Hall, East" contains a comma/.test(e); }));
   assert.ok(errors.some(function (e) { return /collides with a script-owned Intake column/.test(e); }));
+});
+
+test('no date question is optional (Safari shows today in an empty date box)', function () {
+  gs.formSpec_(ROOMS).pages.forEach(function (p) {
+    p.items.forEach(function (i) { if (i.type === 'date') assert.equal(i.required, true, i.title); });
+  });
 });
