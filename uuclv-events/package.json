@@ -4,6 +4,6 @@
   "description": "Apps Script source and tests for UUCLV Events. Deployed with clasp; see apps-script/README.md.",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
-    "push:staging": "npx -y @google/clasp@3.4.1 -P .clasp.staging.json push --force"
+    "push:staging": "scripts/push.sh staging"
   }
 }

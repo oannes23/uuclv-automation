@@ -213,3 +213,6 @@ node_modules/
 # Local-only environment values (room emails, calendar IDs). Never commit.
 *.local.json
 *.local.tsv
+
+# Generated at deploy time by uuclv-events/scripts/push.sh
+uuclv-events/apps-script/Version.js

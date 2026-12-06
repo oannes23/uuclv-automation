@@ -13,6 +13,10 @@ function ping() {
   const who = Session.getEffectiveUser().getEmail();
   const tz = Session.getScriptTimeZone();
   const cal = Calendar.CalendarList.list({ maxResults: 1 });
-  Logger.log('ping ok: effective user ' + who + ', timezone ' + tz +
+  const version = typeof DEPLOYED_VERSION_ === 'undefined'
+    ? 'unknown (not pushed with scripts/push.sh)'
+    : DEPLOYED_VERSION_.commit + ' (' + DEPLOYED_VERSION_.environment +
+      ', pushed ' + DEPLOYED_VERSION_.pushedAt + ')';
+  Logger.log('ping ok: version ' + version + ', effective user ' + who + ', timezone ' + tz +
     ', calendar API reachable (' + (cal.items || []).length + ' calendar(s) in first page)');
 }

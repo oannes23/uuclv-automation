@@ -23,12 +23,21 @@ Run these from `uuclv-events/`, logged in to clasp as automation@uuclv.org
 (`npx @google/clasp@3 show-authorized-user` shows which account):
 
 ```sh
-npm run push:staging     # = clasp -P .clasp.staging.json push --force
+npm run push:staging     # = scripts/push.sh staging
 ```
 
-`--force` is required whenever `appsscript.json` changed. Without it clasp
-asks for confirmation, and a non-interactive shell skips the push silently
-("Skipping push.").
+Always deploy with `scripts/push.sh`, never bare `clasp push`. The script:
+
+- Writes `apps-script/Version.js` (generated, gitignored) stamping the git
+  commit. `ping` logs it, so you can always tell what's deployed.
+- Passes `--force`. Without it, clasp asks for confirmation whenever
+  `appsscript.json` changed, and a non-interactive shell skips the push
+  silently ("Skipping push.").
+- Works around a clasp 3.4.1 bug: a push whose *only* change is a deleted
+  file is skipped as "already up to date", so the deleted file lingers in
+  the remote project. The version stamp always changes, so the push always
+  goes through, and a push replaces the whole remote project.
+- Asks for confirmation before pushing to production.
 
 If `appsscript.json` adds scopes or services, open the script editor, run
 `ping` once, and approve the permission prompt as automation@uuclv.org.
