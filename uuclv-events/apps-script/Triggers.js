@@ -28,7 +28,7 @@ const ALLOWED_TRIGGER_MINUTES_ = [1, 5, 10, 15, 30];
 function setupTriggers() {
   const summary = installTriggers_(
     TRIGGER_SPECS_, ScriptApp, SpreadsheetApp.getActive(), globalThis);
-  Logger.log(summary.join('\n'));
+  return report_(summary.join('\n'));
 }
 
 /**

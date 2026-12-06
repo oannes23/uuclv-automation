@@ -40,7 +40,7 @@ function createMissingCalendars() {
     log.push(c.label + ': created "' + name + '".');
   });
 
-  Logger.log(log.join('\n'));
+  return report_(log.join('\n'));
 }
 
 /** Staging spreadsheets (name starts with STAGING) get clearly marked calendars. */

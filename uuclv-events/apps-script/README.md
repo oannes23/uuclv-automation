@@ -43,6 +43,30 @@ If `appsscript.json` adds scopes or services, open the script editor, run
 `ping` once, and approve the permission prompt as automation@uuclv.org.
 Triggers keep failing until someone does.
 
+## Running functions remotely (`clasp run`)
+
+```sh
+npx @google/clasp@3.4.1 -P .clasp.staging.json run ping
+npx @google/clasp@3.4.1 -P .clasp.staging.json run someFunction -p '["arg1", 2]'
+```
+
+This runs the latest *pushed* code (dev mode), as automation@uuclv.org. It
+needs everything from the one-time setup to stay in place:
+
+- The script is linked to the `uuclv-events` Google Cloud project (no
+  billing account; keep it that way).
+- `appsscript.json` has `executionApi.access = MYSELF`, so only the owner
+  can call it.
+- An API-executable deployment exists (`clasp create-deployment`).
+- clasp is logged in with the project's own OAuth client
+  (`~/.config/uuclv-events/client_secret.json`, never committed) using
+  `--use-project-scopes --include-clasp-scopes`. When `appsscript.json` adds
+  a scope, log in again the same way.
+
+`clasp run` prints only the function's **return value**, not its log. So
+every function meant to be run by hand ends with `return report_(summary)`,
+which both logs the summary and returns it.
+
 ## Tests
 
 ```sh

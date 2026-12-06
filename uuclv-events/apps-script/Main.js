@@ -17,6 +17,16 @@ function ping() {
     ? 'unknown (not pushed with scripts/push.sh)'
     : DEPLOYED_VERSION_.commit + ' (' + DEPLOYED_VERSION_.environment +
       ', pushed ' + DEPLOYED_VERSION_.pushedAt + ')';
-  Logger.log('ping ok: version ' + version + ', effective user ' + who + ', timezone ' + tz +
+  return report_('ping ok: version ' + version + ', effective user ' + who + ', timezone ' + tz +
     ', calendar API reachable (' + (cal.items || []).length + ' calendar(s) in first page)');
+}
+
+/**
+ * Log a summary and return it. Every function meant to be run by hand ends
+ * with `return report_(...)`: the Apps Script editor shows the log, and
+ * `clasp run` shows only the return value, so this covers both.
+ */
+function report_(message) {
+  Logger.log(message);
+  return message;
 }

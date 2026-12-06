@@ -57,7 +57,7 @@ function setupSheets() {
     log.push('Created Rooms tab. Paste room names and resource emails into it.');
   }
 
-  Logger.log(log.join('\n'));
+  return report_(log.join('\n'));
 }
 
 /** Rows from defaults whose label isn't already in column A (case-insensitive). */
