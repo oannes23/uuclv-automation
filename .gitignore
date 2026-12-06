@@ -209,3 +209,7 @@ __marimo__/
 # Node / clasp
 node_modules/
 .clasprc.json
+
+# Local-only environment values (room emails, calendar IDs). Never commit.
+*.local.json
+*.local.tsv

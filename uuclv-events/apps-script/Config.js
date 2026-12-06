@@ -1,0 +1,101 @@
+/**
+ * The Config and Rooms tabs: per-environment values that must never live in
+ * git (calendar IDs, room resource emails) plus settings an operator may
+ * change without touching code.
+ *
+ * Config tab: one setting per row, looked up by the label in column A, so
+ * rows can be reordered or annotated freely.
+ *
+ *   Setting | Value | Notes
+ *
+ * Rooms tab: one bookable room per row. Room names must match the room
+ * options on the form exactly.
+ *
+ *   Room | Resource email | Notes
+ */
+
+const CONFIG_SHEET_ = 'Config';
+const ROOMS_SHEET_ = 'Rooms';
+
+/** Settings setupSheets() guarantees exist. Defaults are safe to commit. */
+const CONFIG_DEFAULTS_ = [
+  ['Member calendar ID', '', 'Events for "Members and Friends". From Google Calendar → calendar settings → Integrate calendar → Calendar ID.'],
+  ['Public calendar ID', '', 'Events for the general public.'],
+  ['Private calendar ID', '', 'Private events. Never shown on the website.'],
+  ['Approvers', 'admin@uuclv.org, james@uuclv.org, automation@uuclv.org', 'Only these accounts may set an event to Approved. Separate with commas.'],
+  ['Admin email', 'admin@uuclv.org', 'Receives notes about setup-time requests and other things needing a human.'],
+];
+
+const ROOMS_HEADER_ = ['Room', 'Resource email', 'Notes'];
+
+/**
+ * Create or top up the Config and Rooms tabs. Never overwrites a value an
+ * operator has entered; only adds missing tabs, headers and setting rows.
+ * Safe to run any number of times.
+ */
+function setupSheets() {
+  const ss = SpreadsheetApp.getActive();
+  const log = [];
+
+  const config = ss.getSheetByName(CONFIG_SHEET_) || ss.insertSheet(CONFIG_SHEET_);
+  if (config.getLastRow() === 0) {
+    config.appendRow(['Setting', 'Value', 'Notes']);
+    config.setFrozenRows(1);
+    log.push('Created Config tab.');
+  }
+  const existing = config.getLastRow() > 1
+    ? config.getRange(2, 1, config.getLastRow() - 1, 1).getValues()
+    : [];
+  const missing = missingSettingRows_(existing, CONFIG_DEFAULTS_);
+  missing.forEach(function (row) { config.appendRow(row); });
+  log.push('Config: added ' + missing.length + ' missing setting(s).');
+
+  const rooms = ss.getSheetByName(ROOMS_SHEET_) || ss.insertSheet(ROOMS_SHEET_);
+  if (rooms.getLastRow() === 0) {
+    rooms.appendRow(ROOMS_HEADER_);
+    rooms.setFrozenRows(1);
+    log.push('Created Rooms tab. Paste room names and resource emails into it.');
+  }
+
+  Logger.log(log.join('\n'));
+}
+
+/** Rows from defaults whose label isn't already in column A (case-insensitive). */
+function missingSettingRows_(existingColumnA, defaults) {
+  const have = {};
+  existingColumnA.forEach(function (r) {
+    have[String(r[0]).trim().toLowerCase()] = true;
+  });
+  return defaults.filter(function (d) {
+    return !have[d[0].trim().toLowerCase()];
+  });
+}
+
+/** Read the Config tab into { label: value }. Labels are trimmed and lowercased. */
+function readConfig_(ss) {
+  const sheet = ss.getSheetByName(CONFIG_SHEET_);
+  if (!sheet || sheet.getLastRow() < 2) return {};
+  return settingsFromRows_(sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues());
+}
+
+function settingsFromRows_(rows) {
+  const out = {};
+  rows.forEach(function (r) {
+    const key = String(r[0]).trim().toLowerCase();
+    if (key) out[key] = typeof r[1] === 'string' ? r[1].trim() : r[1];
+  });
+  return out;
+}
+
+/** Read the Rooms tab into [{ name, email }], skipping blank or half-filled rows. */
+function readRooms_(ss) {
+  const sheet = ss.getSheetByName(ROOMS_SHEET_);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return roomsFromRows_(sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues());
+}
+
+function roomsFromRows_(rows) {
+  return rows
+    .map(function (r) { return { name: String(r[0]).trim(), email: String(r[1]).trim() }; })
+    .filter(function (r) { return r.name && r.email; });
+}
