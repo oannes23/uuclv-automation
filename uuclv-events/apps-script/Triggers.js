@@ -19,7 +19,7 @@
  */
 const TRIGGER_SPECS_ = [
   { handler: 'onIntakeSubmit', type: 'formSubmit' }, // Phase 2
-  // Phase 3: { handler: 'onApprovalEdit', type: 'edit' },
+  { handler: 'onApprovalEdit', type: 'edit' }, // Phase 3
   // Phase 4: { handler: 'rebuildEventCache', type: 'everyMinutes', minutes: 15 },
 ];
 

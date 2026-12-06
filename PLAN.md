@@ -116,7 +116,10 @@ Recorded 2026-12-05.
   declined shows struck through: note this in the admin guide.
   Freebusy on a room reflects a new or deleted booking only after a few
   seconds (seen 2026-12-05): fine for previews, but don't create and then
-  immediately check in the same run.
+  immediately check in the same run. A declined occurrence's exception
+  *inherits the series' extended properties*, so a `privateExtendedProperty`
+  search for one submission ID returns the master and its exceptions: pick
+  the item without `recurringEventId` (and Phase 4 must not count it twice).
 - **R1b — Automatic room replacement.** On by default for meeting-space
   resources: Google silently swaps a declined room for a "similar" one. Turned
   off as step 1 of `uuclv-events/docs/setup-room-resources.md`.
@@ -187,6 +190,8 @@ where the edit trigger enforces the same allowlist.
 - Event link written back to the row.
 
 **Exit:** every branch, approved in staging, produces the correct event(s).
+✔ 2026-12-05 for monthly (with a declined date) and multi-day all-day via
+`approveRow`; the edit trigger itself awaits a test in the sheet.
 
 ### Phase 4 — Event Cache + views
 

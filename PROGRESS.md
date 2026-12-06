@@ -51,17 +51,28 @@ Phase 1 complete in staging.
 - [x] Live room-conflict check: a temporary booking on STAGING Worship Hall showed up in the matching row's preview, and cleared after deletion
 - [x] A fresh form submission processed by the trigger (row 5, off-site all-day)
 - [x] Safari shows today's date in an empty date box, so "leave blank" dates were replaced by required choices that lead to required date pages; form rebuilt
-- [ ] Form opened signed out in a private window, to confirm non-Workspace members can submit
+- [x] Form opened signed out in a private window: non-Workspace members can submit
+- [x] Both new paths (multi-day all-day, repeat until a chosen date) submitted and previewed correctly
 
-Deferred to Phase 3: approval protection (D11), and re-previewing a Pending
-row automatically when an approver edits it (until then, run `refreshIntake`).
+Phase 2 complete in staging.
+
+**Phase 3 — approval → Calendar.** *Mostly verified in staging.*
+
+- [x] `Approval.js`: `onApprovalEdit` edit trigger (multi-row safe), approver allowlist from Config, event on the audience's calendar with rooms, hashtags and submission metadata, room answers noted per date, approval email (reply-to the office), setup-time email to Config "Admin email"
+- [x] Editing an answer on a Pending row refreshes its Preview (D7)
+- [x] `approveRow(n)` approves from clasp run; `protectApprovalColumn()` limits the column to the Approvers (run in staging)
+- [x] Live: monthly series approved over a deliberate clash; Social Hall declined only Jan 15, noted on the row and in the email. Multi-day all-day approved onto the Public calendar. Re-approving refused.
+- [x] Staging Config "Admin email" set to automation@ so test setup-time emails don't reach the real office
+- [ ] Approve a row by choosing Approved in the sheet (the edit trigger), including pasting Approved down two rows
+- [ ] A non-approver setting Approved is put back to Pending (needs a second, non-approver account; optional)
 
 ---
 
 ## Up next
 
-**Phase 3: approval → Calendar.** Edit trigger with the approver allowlist,
-event creation with rooms as attendees, declined-date notes, approval email.
+**Phase 4: Event Cache + views.** Rebuild a cache tab from the three
+calendars every 15 minutes (series expanded, exceptions not double-counted,
+rooms named only where they accepted), then the QUERY-based view tabs.
 
 ---
 
