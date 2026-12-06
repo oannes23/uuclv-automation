@@ -108,9 +108,12 @@ Recorded 2026-12-05.
 
   Outcome: rooms enforce real same-room conflicts per date and leave
   different-room overlaps alone, which is the behavior we want. See D23.
-  Quirk: `Events.instances` listed the declined occurrence last rather than in
-  date order, so always identify declined occurrences by their start date,
-  never by position.
+  Quirks: a declined occurrence becomes an *exception* of its series, so
+  `Events.instances` listed it last rather than in date order, and
+  `Events.list` (without `singleEvents`) returns it as a separate item with
+  `recurringEventId` set. Identify occurrences by start date, never position,
+  and when deleting, delete masters only. In the Calendar UI, a booking a room
+  declined shows struck through: note this in the admin guide.
 - **R1b — Automatic room replacement.** On by default for meeting-space
   resources: Google silently swaps a declined room for a "similar" one. Turned
   off as step 1 of `uuclv-events/docs/setup-room-resources.md`.

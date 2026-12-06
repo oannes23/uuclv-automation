@@ -63,10 +63,22 @@ function spikeCleanup() {
   const items = Calendar.Events.list('primary', {
     privateExtendedProperty: SPIKE_TAG_ + '=1', maxResults: 250,
   }).items || [];
-  items.forEach(function (ev) {
-    Calendar.Events.remove('primary', ev.id, { sendUpdates: 'none' });
+  // Without singleEvents, list() returns each series' master *and* its
+  // exception occurrences (e.g. a date the room declined) as separate items.
+  // Deleting the master removes its exceptions, so skip them; and tolerate
+  // anything already gone from an earlier, interrupted run.
+  const masters = items.filter(function (ev) { return !ev.recurringEventId; });
+  let deleted = 0;
+  masters.forEach(function (ev) {
+    try {
+      Calendar.Events.remove('primary', ev.id, { sendUpdates: 'none' });
+      deleted++;
+    } catch (err) {
+      if (!/deleted|not found/i.test(String(err))) throw err;
+    }
   });
-  Logger.log('Deleted ' + items.length + ' spike event(s).');
+  Logger.log('Deleted ' + deleted + ' spike event(s); skipped ' +
+    (items.length - masters.length) + ' exception occurrence(s) removed with their series.');
 }
 
 function findRoomEmail_(rooms, name) {
