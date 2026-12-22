@@ -4,11 +4,17 @@ Working state of the repo. Read this at the start of a session; update it as
 work lands. New ideas go in `TODO.md`, not here — this file only tracks things
 that are actually being worked on or are finished.
 
-Last updated: 2026-12-05
+Last updated: 2026-12-22
 
 ---
 
 ## In progress
+
+**Year-end stopgap for the LIVE system (due around Dec 31, 2026).** *Not done yet.*
+`Config!E2` is 2026 (James checked, 2026-12-22). From January 1 the website
+shows no recurring events, and every recurring calendar series ends Dec 31.
+- [ ] After the last recurring event of December: set `Config!E2` to 2027 and run `rebuildRecurringInstances` (earlier would drop the remaining December dates from the website)
+- [ ] Extend each recurring series in Google Calendar into 2027, Building calendar included. The rebuild does not touch calendars, so rooms would otherwise look free.
 
 **Phase 0 — tooling + staging.** *Written in the repo and pushed to staging; nothing in production changed.*
 
@@ -79,7 +85,7 @@ the Admin › Automation folder. Drive scope + Drive API added for this.
 - [x] `Website.js`: cache from Member + Public calendars, view tabs written by the script into the feed, Website status tab with refresh checkbox and things to check; 15-min trigger
 - [x] Staging feed created in Admin › Automation, link-viewable; read anonymously via gviz exactly as events.js does; the private spreadsheet returns a sign-in page
 - [ ] Exit test: edit an event in a staging calendar, tick "Refresh the website now", see the change in the feed
-- [ ] Point a copy of events.js at the staging feed in a local HTML page and look at it
+- [x] events.js, with only its CONFIG changed, shows all six staging lists correctly in a local page (2026-12-22): `node scripts/preview-website.js <feed URL>`; `rebuildEventCache` prints the feed URL
 
 ---
 
