@@ -260,7 +260,7 @@ function rebuildEventCache() {
     const problems = websiteProblems_(entries);
     writeWebsiteStatus_(ss, feed, entries.length, problems);
     return report_(entries.length + ' occurrences cached. Lists: ' + counts.join(', ') + '. ' +
-      problems.length + ' thing(s) to check.');
+      problems.length + ' thing(s) to check. Feed: ' + feed.getUrl());
   } finally {
     lock.releaseLock();
   }

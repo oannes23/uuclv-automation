@@ -86,6 +86,16 @@ a folder the script didn't create. Consent is per Cloud project, so
 approving it in `clasp login --use-project-scopes` also covers the script
 editor and triggers.
 
+## Previewing the website lists
+
+```sh
+npx @google/clasp@3.4.1 -P .clasp.staging.json run rebuildEventCache   # prints the feed URL
+node scripts/preview-website.js <feed URL>                             # then open http://localhost:8765/
+```
+
+Shows all six lists using the real `events.js`, reading the feed signed out,
+as website visitors do.
+
 ## Tests
 
 ```sh
