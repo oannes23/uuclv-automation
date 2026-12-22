@@ -10,11 +10,14 @@ Last updated: 2026-12-22
 
 ## In progress
 
-**Year-end stopgap for the LIVE system (due around Dec 31, 2026).** *Not done yet.*
+**Year-end stopgap for the LIVE system (due Dec 29-31, 2026).** *Partly done.*
 `Config!E2` is 2026 (James checked, 2026-12-22). From January 1 the website
-shows no recurring events, and every recurring calendar series ends Dec 31.
-- [ ] After the last recurring event of December: set `Config!E2` to 2027 and run `rebuildRecurringInstances` (earlier would drop the remaining December dates from the website)
-- [ ] Extend each recurring series in Google Calendar into 2027, Building calendar included. The rebuild does not touch calendars, so rooms would otherwise look free.
+would show no recurring events, and the recurring calendar series end Dec 31.
+- [x] Member and Public calendar series extended by James, now with no end date (checked against the public calendars, 2026-12-22)
+- [ ] Building calendar series extended. The rebuild does not touch calendars, so rooms would otherwise look free.
+- [ ] Update `Skip Months` (column T) for 2027 first: the old values would be applied to 2027. Clear Tarot Club and Food Pantry unless skipping again; Game Night needs `1, 2` (January off, February moved to the 5th).
+- [ ] Dec 29-31, after the last recurring website event of December (Dec 28): set `Config!E2` to 2027 and run `rebuildRecurringInstances`.
+- Dates moved in Google Calendar don't reach the live website lists, which are built from the sheet. The new system fixes this.
 
 **Phase 0 — tooling + staging.** *Written in the repo and pushed to staging; nothing in production changed.*
 
