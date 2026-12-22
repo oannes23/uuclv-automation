@@ -94,6 +94,21 @@ Phase 4 complete in staging.
 
 ---
 
+**Phase 5 — cutover.** *Prepared; no live calendar changed yet.*
+
+Reuses the live Public and Member calendars (James, 2026-12-22; replaces D18's
+hand-recreation), so subscriptions and the website's calendar pages keep working.
+- [x] automation@ confirmed owner of the live Public, Member and Building calendars
+- [x] Backup of all three: `scripts/backup-calendars.js`, saved in the gitignored `backups/`
+- [x] Import tool (`scripts/import-events.js plan|apply`, `Import.js`); create, update, remove, repeat and changed-since-plan all tested in staging. Rooms can be added to series with no end; moved and cancelled dates are kept.
+- [x] Empty production spreadsheet and script created (`.clasp.production.json`); nothing pushed yet
+- [ ] Link the production script to the `uuclv-events` Cloud project; push; set up Config, Rooms, form, triggers, feed
+- [ ] James approves the import plan; fresh backup and plan; apply to production
+- [ ] Website embeds switched to the production feed; old forms closed; old sheet's link sharing turned off
+- If not live by Dec 29: do the year-end stopgap above, Building calendar included.
+
+---
+
 ## Up next
 
 **Phase 5: cutover.** Production spreadsheet, calendars and rooms; share
