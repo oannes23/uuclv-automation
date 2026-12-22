@@ -94,7 +94,7 @@ Phase 4 complete in staging.
 
 ---
 
-**Phase 5 — cutover.** *Calendars imported; the website still reads the old sheet.*
+**Phase 5 — cutover.** *Live: calendars imported, website on the new feed. Closing the old system.*
 
 Reuses the live Public and Member calendars (James, 2026-12-22; replaces D18's
 hand-recreation), so subscriptions and the website's calendar pages keep working.
@@ -104,9 +104,9 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Empty production spreadsheet and script created (`.clasp.production.json`)
 - [x] Production script linked to the Cloud project, pushed and set up: Config, Rooms, Private calendar, form, approval protection, feed, triggers
 - [x] Import approved by James and applied, 43 steps, no errors. Checked against the backup: titles, dates, times and repeats unchanged; all rooms accepted except Social Hall for Town Hall on Jan 10 (expected). Google added its own room names to each event's Location.
-- [ ] Website embeds switched to the production feed (only the sheet ID changes; the live embed code matches `events.js`)
+- [x] Website switched by James: both Upcoming Events embeds read the production feed, home page links to the new form (checked on the live site, 2026-12-22; 20 events load, no old links on 42 pages)
 - [ ] Old forms closed; old sheet's link sharing turned off
-- If not live by Dec 29: do the year-end stopgap above, Building calendar included.
+- The year-end stopgap above is no longer needed.
 
 ---
 
