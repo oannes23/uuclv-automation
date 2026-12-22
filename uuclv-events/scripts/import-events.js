@@ -57,17 +57,29 @@ function runStep(env, step) {
   });
 }
 
-// One at a time: series must claim their rooms before one-offs ask for them.
+// Series first, then one-offs, then deletions, so series claim their rooms
+// before a one-off asks for them. Up to four at a time within each group.
 async function apply(env, file) {
   const steps = JSON.parse(fs.readFileSync(file, 'utf8')).steps;
   const log = path.join(path.dirname(file), 'apply-' + env + '.log');
+  const groups = [
+    steps.filter(function (s) { return s.op !== 'remove' && s.series; }),
+    steps.filter(function (s) { return s.op !== 'remove' && !s.series; }),
+    steps.filter(function (s) { return s.op === 'remove'; }),
+  ];
   let bad = 0;
-  for (const s of steps) {
-    const result = await runStep(env, s);
-    if (/^(FAILED|REFUSED)/.test(result)) bad++;
-    const line = s.name.trim() + ' ' + s.start.slice(0, 10) + ': ' + result;
-    console.log(line);
-    fs.appendFileSync(log, line + '\n');
+  for (const group of groups) {
+    const queue = group.slice();
+    await Promise.all([1, 2, 3, 4].map(async function () {
+      while (queue.length) {
+        const s = queue.shift();
+        const result = await runStep(env, s);
+        if (/^(FAILED|REFUSED)/.test(result)) bad++;
+        const line = s.name.trim() + ' ' + s.start.slice(0, 10) + ': ' + result;
+        console.log(line);
+        fs.appendFileSync(log, line + '\n');
+      }
+    }));
   }
   console.log(steps.length + ' steps, ' + bad + ' problem(s). Log: ' + log);
   if (bad) process.exitCode = 1;
