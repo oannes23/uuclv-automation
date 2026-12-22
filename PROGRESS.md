@@ -94,17 +94,18 @@ Phase 4 complete in staging.
 
 ---
 
-**Phase 5 — cutover.** *Prepared; no live calendar changed yet.*
+**Phase 5 — cutover.** *Calendars imported; the website still reads the old sheet.*
 
 Reuses the live Public and Member calendars (James, 2026-12-22; replaces D18's
 hand-recreation), so subscriptions and the website's calendar pages keep working.
 - [x] automation@ confirmed owner of the live Public, Member and Building calendars
 - [x] Backup of all three: `scripts/backup-calendars.js`, saved in the gitignored `backups/`
 - [x] Import tool (`scripts/import-events.js plan|apply`, `Import.js`); create, update, remove, repeat and changed-since-plan all tested in staging. Rooms can be added to series with no end; moved and cancelled dates are kept.
-- [x] Empty production spreadsheet and script created (`.clasp.production.json`); nothing pushed yet
-- [ ] Link the production script to the `uuclv-events` Cloud project; push; set up Config, Rooms, form, triggers, feed
-- [ ] James approves the import plan; fresh backup and plan; apply to production
-- [ ] Website embeds switched to the production feed; old forms closed; old sheet's link sharing turned off
+- [x] Empty production spreadsheet and script created (`.clasp.production.json`)
+- [x] Production script linked to the Cloud project, pushed and set up: Config, Rooms, Private calendar, form, approval protection, feed, triggers
+- [x] Import approved by James and applied, 43 steps, no errors. Checked against the backup: titles, dates, times and repeats unchanged; all rooms accepted except Social Hall for Town Hall on Jan 10 (expected). Google added its own room names to each event's Location.
+- [ ] Website embeds switched to the production feed (only the sheet ID changes; the live embed code matches `events.js`)
+- [ ] Old forms closed; old sheet's link sharing turned off
 - If not live by Dec 29: do the year-end stopgap above, Building calendar included.
 
 ---
