@@ -216,3 +216,6 @@ node_modules/
 
 # Generated at deploy time by uuclv-events/scripts/push.sh
 uuclv-events/apps-script/Version.js
+
+# Calendar backups (private event details). Never commit.
+uuclv-events/backups/
