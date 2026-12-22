@@ -43,3 +43,11 @@ test('every shipped config default has a label, a value slot, and a note', funct
     assert.ok(d[0] && d[2], 'label and note required: ' + d[0]);
   });
 });
+
+test('fillPlan_ fills blanks only, and refuses unknown settings', function () {
+  const p = JSON.parse(JSON.stringify(gs.fillPlan_(
+    { settings: { 'Member calendar ID': 'new', 'Public calendar ID': 'p' }, rooms: [['Library', 'l'], ['Attic', 'a']] },
+    { 'member calendar id': 'old', 'public calendar id': '' }, [{ name: 'Library', email: 'x' }])));
+  assert.deepEqual(p, { settings: [['Public calendar ID', 'p']], rooms: [['Attic', 'a']], kept: ['Member calendar ID', 'Library'] });
+  assert.throws(function () { gs.fillPlan_({ settings: { Typo: '1' } }, {}, []); }, /Typo/);
+});

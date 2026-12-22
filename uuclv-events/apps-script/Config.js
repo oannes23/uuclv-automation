@@ -115,3 +115,36 @@ function setConfigValue_(ss, label, value) {
   if (i === -1) sheet.appendRow([label, value, '']);
   else sheet.getRange(i + 2, 2).setValue(value);
 }
+
+/**
+ * Fill in Config values and add rooms from outside (clasp run), so IDs stay
+ * out of git: '{"settings": {"Member calendar ID": "..."}, "rooms": [["Library", "..."]]}'.
+ * Never changes a value or a room that is already there.
+ */
+function fillSettings(json) {
+  const input = JSON.parse(json);
+  const ss = SpreadsheetApp.getActive();
+  setupSheets();
+  const plan = fillPlan_(input, readConfig_(ss), readRooms_(ss));
+  plan.settings.forEach(function (s) { setConfigValue_(ss, s[0], s[1]); });
+  plan.rooms.forEach(function (r) { ss.getSheetByName(ROOMS_SHEET_).appendRow([r[0], r[1], '']); });
+  return report_(['Set: ' + (plan.settings.map(function (s) { return s[0]; }).join(', ') || 'nothing'),
+    'Rooms added: ' + (plan.rooms.map(function (r) { return r[0]; }).join(', ') || 'none'),
+    'Already there, left alone: ' + (plan.kept.join(', ') || 'none')].join('\n'));
+}
+
+/** What fillSettings would write: { settings, rooms, kept }. Throws on an unknown setting. */
+function fillPlan_(input, config, rooms) {
+  const out = { settings: [], rooms: [], kept: [] };
+  Object.keys(input.settings || {}).forEach(function (label) {
+    const known = CONFIG_DEFAULTS_.some(function (d) { return d[0] === label; });
+    if (!known) throw new Error('Unknown setting "' + label + '".');
+    if (config[label.toLowerCase()]) out.kept.push(label);
+    else out.settings.push([label, input.settings[label]]);
+  });
+  (input.rooms || []).forEach(function (r) {
+    if (rooms.some(function (x) { return x.name === r[0]; })) out.kept.push(r[0]);
+    else out.rooms.push(r);
+  });
+  return out;
+}
