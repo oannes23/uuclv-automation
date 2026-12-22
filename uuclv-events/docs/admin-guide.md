@@ -4,7 +4,34 @@
 
 > **Please don't edit this document.** It is published automatically from the system's own documentation, and any edits here are replaced the next time it is updated. To suggest a change or ask a question, add a comment (select the text, then **Insert › Comment**).
 
-> **Status: DRAFT.** The new event system is still being tested. Until the office is told it has gone live, keep handling requests the current way.
+> **The new event system went live on December 22, 2026.** If you used the old one, read "What changed" first.
+
+## Quick start
+
+**To handle a new request:**
+
+1. Open the **UUCLV Events** spreadsheet and go to the **Intake** tab.
+2. Read the row's **Preview**. Check that the date, time and room look right.
+3. Set **Approval** to **Approved** or **Rejected**.
+4. Wait about 20 seconds, then read **Notes** to see what happened.
+
+**To change, skip or cancel something already approved:** do it in **Google Calendar**, never in the spreadsheet.
+
+**To add an event yourself:** put it straight on the calendar and add a room. You don't need the form.
+
+## What changed
+
+| Before | Now |
+|---|---|
+| Two forms, one for single events and one for repeating events | One form for everything: [UUCLV Event Request](https://docs.google.com/forms/d/e/1FAIpQLSflSNoRqBFDqJDZmfvKxFlalXRHXCPCRz-UD66KeiDt-4lauw/viewform) |
+| Approving in the old spreadsheet | Approving in the new **UUCLV Events** spreadsheet, on the **Intake** tab |
+| A separate Building Reservations calendar | Rooms are booked on the event itself, and a room says no if it's already taken |
+| The website read the spreadsheet | The website reads the calendars, so changes made in Calendar show up on the site |
+| Repeating events had to be set up again every January | Existing groups carry on into 2027 by themselves |
+
+- **Please don't approve anything in the old spreadsheet.** It can still put events on the calendar, but without booking a room, and you can end up with the same event twice.
+- **Please don't add to the Building Reservations calendar.** Nothing reads it anymore.
+- **Events already on the calendars were moved over,** with their rooms booked. Nobody needs to submit them again for 2027.
 
 ## 1. How it all fits together
 
@@ -93,7 +120,7 @@ Where an event lives decides who sees it:
 
 | Calendar | Who sees it | On the website? |
 |---|---|---|
-| **UUCLV Members and Friends** | Members and friends | Yes, in the members' listings |
+| **UUCLV Member Events** | Members and friends | Yes, in the members' listings |
 | **UUCLV Public Events** | Everyone | Yes |
 | **UUCLV Private Events** | Only the office | **Never** |
 
@@ -105,7 +132,9 @@ The form's "Who is this event for?" answer picks the calendar. To change who see
 - `#sunday`: Sunday service announcements
 - `#social`: Facebook and Instagram
 
-Add or remove a tag by editing the description. The website hides the tags.
+Add or remove a tag by editing the description. The website's event lists hide these tags, but they do show in the event's details on the calendar itself.
+
+**Regular groups that were moved over have no end date.** They keep repeating until someone ends them. When a group stops meeting, end its series (see section 8) so its room is free again. Groups that sign up with the new form are booked for up to 12 months, then need to fill it out again.
 
 ## 8. Making changes in Google Calendar
 
@@ -123,8 +152,8 @@ Common tasks:
 - **Skip one date**, such as a holiday: click that date's meeting, click the **trash can**, and choose **This event**.
 - **Cancel the event:** click it, click the trash can, and for a repeating event choose **All events**.
 - **End a repeating event early:** click the first meeting that should *not* happen, click the trash can, and choose **This and following events**.
-- **Add or change a room:** in the edit screen, open the **Rooms** tab on the right and choose a room. Remove a room with the **X** next to its name in the guest list. If a room appears crossed out, it's already booked then.
-- **Move an event to another calendar:** in the edit screen, change the calendar name shown under the event details (for example, from UUCLV Members and Friends to UUCLV Public Events).
+- **Add or change a room:** in the edit screen, open the **Rooms** tab on the right and choose a room. Remove a room with the **X** next to its name in the guest list. If a room appears crossed out, it's already booked then. The **Location** box is only text: typing a room there doesn't book it. If you change the room, correct the Location too.
+- **Move an event to another calendar:** in the edit screen, change the calendar name shown under the event details (for example, from UUCLV Member Events to UUCLV Public Events).
 - **Add an event without a form:** click the date, choose **More options**, pick one of the three calendars, add a room, and add any advertising tags to the description.
 
 **Changing the spreadsheet never changes the calendar.** If you set an approved row back to Pending or Rejected, the Notes column reminds you that the event is still on the calendar. Delete it in Calendar if it's cancelled.
@@ -135,7 +164,7 @@ In Google Calendar, next to **Other calendars** on the left, click **+**, then *
 
 ## 10. The website
 
-The website's event lists come from the **UUCLV Members and Friends** and **UUCLV Public Events** calendars, covering the next 12 months. Events on **UUCLV Private Events** never appear.
+The website's event lists come from the **UUCLV Member Events** and **UUCLV Public Events** calendars, covering the next 12 months. Events on **UUCLV Private Events** never appear.
 
 - **Updates are automatic, about every 15 minutes.** To update right away, open the **Website** tab of the UUCLV Events spreadsheet and tick **Refresh the website now**. The box unticks itself when it's done, and **Last refreshed** changes.
 - **A repeating event shows once,** at its next date, so a weekly group doesn't fill the list.
@@ -145,7 +174,7 @@ The website's event lists come from the **UUCLV Members and Friends** and **UUCL
   - **Members** and **Public:** the next 10 from each calendar.
   - **Flash**, **Worship** and **Socials:** the next 20 events tagged `#flash`, `#sunday` and `#social`.
 
-**Things to check:** the **Website** tab lists anything that looks wrong. For example, a tag that isn't one of the three (*"#flsh is not a known tag"*), or a room that said no to a date. Fix these in Google Calendar, and the list clears at the next refresh.
+**Things to check:** the **Website** tab lists anything that looks wrong. For example, a tag that isn't one of the three (*"#flsh is not a known tag"*), or a room that said no to a date. Fix these in Google Calendar, and the list clears at the next refresh. Some are fine to leave, such as a room that said no when you already know about the overlap.
 
 ## 11. When something goes wrong
 

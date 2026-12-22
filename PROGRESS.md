@@ -106,6 +106,9 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Import approved by James and applied, 43 steps, no errors. Checked against the backup: titles, dates, times and repeats unchanged; all rooms accepted except Social Hall for Town Hall on Jan 10 (expected). Google added its own room names to each event's Location.
 - [x] Website switched by James: both Upcoming Events embeds read the production feed, home page links to the new form (checked on the live site, 2026-12-22; 20 events load, no old links on 42 pages)
 - [ ] Old forms closed; old sheet's link sharing turned off
+- [x] Admin guide out of draft: quick start, what changed, live calendar names; published to production Docs
+- [ ] **Deploy the timezone fix to production.** The first real request was read 8 hours early because the new spreadsheet was working in GMT. Fixed and reproduced in staging 2026-12-22.
+- [ ] Private calendar shared with admin@
 - The year-end stopgap above is no longer needed.
 
 ---
