@@ -174,19 +174,28 @@ function setupTimeEmail_(request, id, link) {
 /** Create the event and report how the rooms answered. */
 function createApprovedEvent_(calendarId, resource, rooms) {
   const ev = Calendar.Events.insert(resource, calendarId, { sendUpdates: 'none' });
+  return awaitRoomAnswers_(calendarId, ev, rooms);
+}
+
+/**
+ * Wait briefly for an event's rooms to answer: { event, outcomes }. window
+ * ({ timeMin, timeMax }) limits which dates of a series are checked; a series
+ * with no end needs one.
+ */
+function awaitRoomAnswers_(calendarId, ev, rooms, window) {
   let current = ev;
   for (let i = 0; i < ROOM_WAIT_TRIES_ && rooms.length && roomsStillDeciding_(current.attendees, rooms); i++) {
     Utilities.sleep(ROOM_WAIT_MS_);
     current = Calendar.Events.get(calendarId, ev.id);
   }
   let occurrences;
-  if (resource.recurrence) {
+  if (ev.recurrence) {
     // Declined dates become exceptions with their own attendee answers (PLAN.md R1).
     const items = [];
     let pageToken;
     do {
       const page = Calendar.Events.instances(calendarId, ev.id,
-        { timeZone: TIME_ZONE_, maxResults: 2500, pageToken: pageToken });
+        Object.assign({ timeZone: TIME_ZONE_, maxResults: 2500, pageToken: pageToken }, window));
       Array.prototype.push.apply(items, page.items || []);
       pageToken = page.nextPageToken;
     } while (pageToken);
