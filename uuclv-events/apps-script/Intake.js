@@ -316,6 +316,27 @@ function intakeContext_(ss) {
   };
 }
 
+/**
+ * Rows of the Intake tab, with date and time answers as the text the cell
+ * shows. A Date from getValues() depends on the spreadsheet's timezone, and a
+ * new spreadsheet can work in GMT at first: on 2026-12-22 a 7:00 PM request
+ * was read as 11:00 AM the day before. What the cell shows is what the person
+ * entered, whatever the timezone.
+ */
+function readIntakeRows_(ctx, firstRow, count) {
+  const range = ctx.sheet.getRange(firstRow, 1, count, ctx.width);
+  const shown = range.getDisplayValues();
+  return range.getValues().map(function (row, r) {
+    return row.map(function (value, c) { return c === ctx.col.timestamp ? value : shownDate_(value, shown[r][c]); });
+  });
+}
+
+/** A date or time cell's shown text if it can be read, otherwise the value unchanged. */
+function shownDate_(value, shown) {
+  if (!(value && typeof value.getTime === 'function')) return value;
+  return parseDateValue_(shown) || parseTimeValue_(shown) ? shown : value;
+}
+
 /** Read a row's request and room conflicts, and build its preview. */
 function previewRow_(ctx, values) {
   const get = function (key) { return key in ctx.col ? values[ctx.col[key]] : ''; };
@@ -381,7 +402,7 @@ function onIntakeSubmit(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const values = ctx.sheet.getRange(rowNumber, 1, 1, ctx.width).getValues()[0];
+    const values = readIntakeRows_(ctx, rowNumber, 1)[0];
     processIntakeRow_(ctx, rowNumber, values, existingIds_(ctx));
   } catch (err) {
     appendIntakeNote_(ctx, rowNumber, 'Could not process this request: ' + err.message);
@@ -400,7 +421,7 @@ function refreshIntake() {
   const ctx = intakeContext_(SpreadsheetApp.getActive());
   const last = ctx.sheet.getLastRow();
   if (last < 2) return report_('No requests yet.');
-  const rows = ctx.sheet.getRange(2, 1, last - 1, ctx.width).getValues();
+  const rows = readIntakeRows_(ctx, 2, last - 1);
   const taken = existingIds_(ctx, rows);
   const lines = [];
   rows.forEach(function (values, i) {

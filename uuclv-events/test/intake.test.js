@@ -192,3 +192,17 @@ test('previewText_: an all-day event spanning a booked day is one booking', func
 test('submissionId_ is short and dated', function () {
   assert.equal(gs.submissionId_('2026-12-05', '3f9a1c2e-aaaa-bbbb'), 'R261205-3F9A');
 });
+
+test('readIntakeRows_ takes dates and times as shown, so the spreadsheet timezone cannot shift them', function () {
+  // 7:00 PM on 2/19/2027 as a spreadsheet working in GMT returns it.
+  const row = [new Date('2026-12-22T23:32:59Z'), new Date('2027-02-19T00:00:00Z'), new Date('1899-12-30T19:00:00Z'), 'Music', new Date('2027-02-19T00:00:00Z')];
+  const shown = ['12/22/2026 23:32:59', '2/19/2027', '7:00:00 PM', 'Music', 'Friday'];
+  const range = { getValues: function () { return [row]; }, getDisplayValues: function () { return [shown]; } };
+  const ctx = { width: 5, col: { timestamp: 0 }, sheet: { getRange: function () { return range; } } };
+  const out = gs.readIntakeRows_(ctx, 2, 1)[0];
+  assert.equal(out[0], row[0]);
+  assert.equal(gs.parseDateValue_(out[1], noFormat), '2027-02-19');
+  assert.equal(gs.parseTimeValue_(out[2], noFormat), '19:00');
+  assert.equal(out[3], 'Music');
+  assert.equal(out[4], row[4]); // shown in a form we can't read: keep the value
+});

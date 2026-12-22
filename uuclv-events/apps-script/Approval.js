@@ -327,7 +327,7 @@ function onIntakeEdit_(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const rows = ctx.sheet.getRange(firstRow, 1, lastRow - firstRow + 1, ctx.width).getValues();
+    const rows = readIntakeRows_(ctx, firstRow, lastRow - firstRow + 1);
     rows.forEach(function (values, i) {
       const rowNumber = firstRow + i;
       if (isBlank_(values[ctx.col.timestamp])) return;
@@ -355,7 +355,7 @@ function onIntakeEdit_(e) {
 function approveRow(rowNumber) {
   const ss = SpreadsheetApp.getActive();
   const ctx = intakeContext_(ss);
-  const values = ctx.sheet.getRange(rowNumber, 1, 1, ctx.width).getValues()[0];
+  const values = readIntakeRows_(ctx, rowNumber, 1)[0];
   if (String(values[ctx.col.link] || '').trim()) return report_('Row ' + rowNumber + ' already has an event.');
   ctx.sheet.getRange(rowNumber, ctx.col.approval + 1).setValue('Approved');
   values[ctx.col.approval] = 'Approved';

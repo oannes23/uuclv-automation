@@ -38,6 +38,7 @@ const ROOMS_HEADER_ = ['Room', 'Resource email', 'Notes'];
  */
 function setupSheets() {
   const ss = SpreadsheetApp.getActive();
+  ss.setSpreadsheetTimeZone(TIME_ZONE_); // a spreadsheet made by clasp can start out in GMT
   const log = [];
 
   const config = ss.getSheetByName(CONFIG_SHEET_) || ss.insertSheet(CONFIG_SHEET_);
