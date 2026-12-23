@@ -77,6 +77,27 @@ function htmlToText_(html) {
 }
 
 /**
+ * A description without the lines the old script (before 2026-12-22) wrapped
+ * around it: "Description:" on top, and "Contact email", "Target audience",
+ * "Repeats" and "Approved by" at the end. Submitters' addresses must not
+ * reach the website. Text without that ending is returned unchanged, so a
+ * contact line someone wrote on purpose stays.
+ */
+function withoutOldSystemLines_(text) {
+  const lines = String(text || '').replace(/\u00a0/g, ' ').split('\n');
+  let end = lines.length;
+  let signed = false;
+  while (end > 0) {
+    const line = lines[end - 1].trim();
+    if (/^(Target audience|Approved by):/.test(line)) signed = true;
+    else if (line && !/^(Contact email|Repeats):/.test(line)) break;
+    end--;
+  }
+  if (!signed) return text;
+  return lines.slice(0, end).join('\n').replace(/^\s*Description:[ \t]*\n?/, '').trim();
+}
+
+/**
  * One calendar occurrence -> a cache entry, or null for cancelled ones.
  * roomNames maps lowercased resource emails to Rooms-tab names. toMs is
  * localToMs_ (Las Vegas 'YYYY-MM-DD', 'HH:MM' -> epoch ms).
@@ -105,7 +126,7 @@ function cacheEntry_(ev, calendar, roomNames, toMs) {
     calendar: calendar.key,
     audience: calendar.audience,
     name: ev.summary || '(no title)',
-    description: parsed.text,
+    description: withoutOldSystemLines_(parsed.text),
     tags: parsed.tags,
     unknownTags: parsed.unknown,
     allDay: allDay,

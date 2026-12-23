@@ -124,3 +124,12 @@ test('every view spec names a real calendar or tag', function () {
     assert.ok(v.limit > 0, v.tab);
   });
 });
+
+test('withoutOldSystemLines_ drops what the old script added, and nothing else', function () {
+  const f = gs.withoutOldSystemLines_;
+  assert.equal(f('Description:\nMusic\n\nContact email: a@b.c\n\nTarget audience: General Public\n\nRepeats: Every Friday\n\nApproved by: x@y.z'), 'Music');
+  assert.equal(f('Description:\nHi\nContact email: me@b.c is mine\nBring food\n\nContact email: a@b.c\n\nApproved by:\u00a0x@y.z'),
+    'Hi\nContact email: me@b.c is mine\nBring food');
+  assert.equal(f('Come along\n\nContact email: me@b.c'), 'Come along\n\nContact email: me@b.c');
+  assert.equal(f(''), '');
+});
