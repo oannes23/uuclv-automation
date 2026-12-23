@@ -219,3 +219,6 @@ uuclv-events/apps-script/Version.js
 
 # Calendar backups (private event details). Never commit.
 uuclv-events/backups/
+
+# macOS
+.DS_Store
