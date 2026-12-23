@@ -10,7 +10,11 @@ Last updated: 2026-12-22
 
 ## In progress
 
-Nothing. The events system is live. Small things still open:
+**Alerts when something breaks** (D27, `Health.js`). *Deployed to staging; not in production.*
+- [x] Staging: closing the feed sent one alert to automation@, reopening it sent the all-clear (2026-12-23)
+- [ ] Production: push, set Config "Alert emails", `rebuildEventCache`, `setupTriggers`, `sendTestAlert`, republish the admin guide
+
+The rest of the events system is live. Small things still open:
 
 - [ ] Watch the first real request through the new form: the Preview's date and time should match the row
 - [ ] Admin guide: screenshots of the Approval dropdown and a crossed-out room

@@ -126,6 +126,14 @@ that list, run `setupTriggers` from the editor **as automation@uuclv.org**.
 It removes and reinstalls everything. If any entry is invalid, it fails
 before deleting anything.
 
+## Alerts
+
+`checkHealth` (`Health.js`) runs every 30 minutes and emails the Config
+"Alert emails" when something breaks. `sendTestAlert` proves the emails
+arrive. Leave "Alert emails" blank in staging, so alerts go to its Admin email
+(automation@) and not to the office. After a change to the checks, run
+`rebuildEventCache` and then `checkHealth`.
+
 ## Conventions
 
 - Files are `.js` locally. clasp pushes them as `.gs`. All files share one

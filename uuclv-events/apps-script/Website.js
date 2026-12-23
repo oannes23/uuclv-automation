@@ -264,8 +264,10 @@ function rebuildEventCache() {
   try {
     const entries = fetchWebsiteEntries_(config, readRooms_(ss));
     const feed = feedSpreadsheet_(config);
+    const empty = [];
     const counts = VIEW_SPECS_.map(function (spec) {
       const list = viewEntries_(entries, spec);
+      if (spec.calendar && !list.length) empty.push(spec.tab); // the tag lists may well be empty
       writeTable_(sheetNamed_(feed, spec.tab), FEED_HEADER_, list.map(feedRow_), [3, 4],
         function (i) { return list[i].allDay; });
       return spec.tab + ' ' + list.length;
@@ -280,8 +282,12 @@ function rebuildEventCache() {
 
     const problems = websiteProblems_(entries);
     writeWebsiteStatus_(ss, feed, entries.length, problems);
+    recordRebuild_(empty);
     return report_(entries.length + ' occurrences cached. Lists: ' + counts.join(', ') + '. ' +
       problems.length + ' thing(s) to check. Feed: ' + feed.getUrl());
+  } catch (err) {
+    recordRebuildError_(err); // for the alert email (Health.js)
+    throw err;
   } finally {
     lock.releaseLock();
   }

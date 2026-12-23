@@ -178,6 +178,8 @@ The website's event lists come from the **UUCLV Member Events** and **UUCLV Publ
 
 ## 11. When something goes wrong
 
+The system checks itself every 30 minutes. If something breaks, such as the website lists going blank or a request getting stuck, it emails the office and James. **The email says what happened and what to do.** If the problem lasts, you get one reminder after 3 days, and an email when it's working again. There is never more than one of these emails a day.
+
 Messages in **Notes**, and what to do about them:
 
 | Message | What to do |
