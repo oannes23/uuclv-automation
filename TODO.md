@@ -3,9 +3,18 @@
 Idea inbox. Unordered, uncommitted: anything worth not forgetting goes here.
 When something is picked up, move it to `PROGRESS.md`.
 
-- **Remind groups before their series ends.** New repeating events are booked
-  for up to 12 months (D5). An email about 30 days before the last date would
-  keep a group from vanishing off the calendar unnoticed.
+- **"Still meeting?" check-in.** An occasional email to the admin listing the
+  repeating groups, to end any that have stopped. Groups are assumed to still
+  exist: no answer changes nothing. It should also name series from the new form
+  that are about to reach their 12-month end (D5).
+- **Weekly digest for the office:** pending requests, room conflicts, the week
+  ahead. To the admin at first; recipients in Config so more can be added.
+- **Friday Flash draft.** The admin reads the sheet and builds the Mailchimp
+  campaign by hand. Generate the `#flash` events as text ready to paste.
+- **Worship service starter.** A short form that makes the Script and Short
+  Order of Service from one clean template with the boilerplate filled in.
+- **Room availability page** (longer term). Shows only "busy", never the names of
+  private events.
 - **Website lists stop at 10 or 20 events** without saying so. A "see the full
   calendar" link under the list would cover the rest.
 - **Loading state in `events.js`.** The list is empty until the feed arrives,
