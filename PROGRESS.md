@@ -110,7 +110,8 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Timezone fix deployed to production (first real request was read 8 hours early while the new spreadsheet was working in GMT; dates are now read as shown)
 - [x] Website lists no longer show the lines the old script added to descriptions (submitter's email, approver); deployed and checked on all six lists
 - [x] Private calendar shared with admin@ and james@ (owners)
-- [ ] Remove those same lines from the live Public and Member calendar descriptions (both calendars are public)
+- [x] Same lines removed from all upcoming events and series on the live Public and Member calendars (36 items, checked against a backup). Past events still have them.
+- [x] Old and staging files renamed `OLD –` / `STAGING –`; the feed is now "UUCLV Events – Website Feed (KEEP PUBLIC)", since restricting it takes the website lists down
 - The year-end stopgap above is no longer needed.
 
 ---
