@@ -107,8 +107,10 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Website switched by James: both Upcoming Events embeds read the production feed, home page links to the new form (checked on the live site, 2026-12-22; 20 events load, no old links on 42 pages)
 - [ ] Old forms closed; old sheet's link sharing turned off
 - [x] Admin guide out of draft: quick start, what changed, live calendar names; published to production Docs
-- [ ] **Deploy the timezone fix to production.** The first real request was read 8 hours early because the new spreadsheet was working in GMT. Fixed and reproduced in staging 2026-12-22.
-- [ ] Private calendar shared with admin@
+- [x] Timezone fix deployed to production (first real request was read 8 hours early while the new spreadsheet was working in GMT; dates are now read as shown)
+- [x] Website lists no longer show the lines the old script added to descriptions (submitter's email, approver); deployed and checked on all six lists
+- [x] Private calendar shared with admin@ and james@ (owners)
+- [ ] Remove those same lines from the live Public and Member calendar descriptions (both calendars are public)
 - The year-end stopgap above is no longer needed.
 
 ---
