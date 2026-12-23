@@ -10,12 +10,7 @@ Last updated: 2026-12-22
 
 ## In progress
 
-**Announcements with no event** (D29). *Works in staging; not in production.*
-- [x] Staging: existing form updated in place, announcement sent through the public page, approved, shown in the digest and not on the website (2026-12-23)
-- [ ] James tries the staging form
-- [ ] Production, in this order: push, `setupSheets`, `createMissingCalendars`, share the Announcements calendar with admin@ and james@, `updateForm`, then add it to the admin guide and republish. Do the first three together: until the calendar exists, `checkHealth` reports it missing.
-
-The rest of the events system is live. Small things still open:
+The events system is live. Small things still open:
 
 - [ ] Admin guide: screenshots of the Approval dropdown and a crossed-out room
 - [ ] Optional tests: pasting Approved into several rows at once; a non-approver setting Approved is put back to Pending
@@ -24,6 +19,12 @@ The rest of the events system is live. Small things still open:
 ---
 
 ## Completed
+
+### 2026-12-23 — Announcements with no event (D29)
+Live in production: page added to the live form, Announcements calendar created
+and shared with admin@ and james@, admin guide republished. James tried it in
+staging first. The spreadsheet was backed up beforehand, and four pending
+requests were renamed at James's request.
 
 ### 2026-12-23 — Tuesday and Thursday email for the office (D28)
 Live in production, to admin@ and james@. The preview was checked against real
