@@ -134,6 +134,12 @@ arrive. Leave "Alert emails" blank in staging, so alerts go to its Admin email
 (automation@) and not to the office. After a change to the checks, run
 `rebuildEventCache` and then `checkHealth`.
 
+## The office's Tuesday and Thursday email
+
+`Digest.js`, sent between 6 and 7 AM. `previewDigest` shows what Tuesday's email
+would say now without sending it. Running `sendTuesdayDigest` by hand emails the
+office and resets what Thursday's email compares against.
+
 ## Conventions
 
 - Files are `.js` locally. clasp pushes them as `.gs`. All files share one

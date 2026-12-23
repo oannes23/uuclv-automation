@@ -135,6 +135,7 @@ function cacheEntry_(ev, calendar, roomNames, toMs) {
     // Rooms only where they said yes (D23); with no rooms at all, the Location field (off-site addresses).
     where: resources.length ? accepted.join(', ') : (ev.location || ''),
     declinedRooms: declined,
+    rooms: resources.map(function (a) { return { name: nameOf(a), status: a.responseStatus }; }),
     submissionId: props.uuclvSubmissionId || '',
   };
 }
@@ -189,28 +190,34 @@ function websiteProblems_(entries) {
 // ---------------------------------------------------------------------------
 // Google services
 
-/** Every occurrence on the website calendars from now to 12 months out. */
-function fetchWebsiteEntries_(config, rooms) {
+/** Every occurrence on one calendar in [from, until), as cache entries. */
+function fetchCalendarEntries_(id, cal, rooms, from, until) {
   const roomNames = {};
   rooms.forEach(function (r) { roomNames[r.email.toLowerCase()] = r.name; });
-  const now = new Date();
-  const until = new Date(localToMs_(addMonths_(formatInZone_(now, 'yyyy-MM-dd'), CACHE_MONTHS_), '00:00'));
   const entries = [];
+  let pageToken;
+  do {
+    const page = Calendar.Events.list(id, {
+      singleEvents: true, orderBy: 'startTime', timeMin: from.toISOString(), timeMax: until.toISOString(),
+      timeZone: TIME_ZONE_, maxResults: 2500, pageToken: pageToken,
+    });
+    (page.items || []).forEach(function (ev) {
+      const entry = cacheEntry_(ev, cal, roomNames, localToMs_);
+      if (entry) entries.push(entry);
+    });
+    pageToken = page.nextPageToken;
+  } while (pageToken);
+  return entries;
+}
+
+/** Every occurrence on the website calendars from `from` to 12 months out. Never the Private calendar (D21). */
+function fetchWebsiteEntries_(config, rooms, from) {
+  const until = new Date(localToMs_(addMonths_(formatInZone_(from, 'yyyy-MM-dd'), CACHE_MONTHS_), '00:00'));
+  let entries = [];
   WEBSITE_CALENDARS_.forEach(function (cal) {
     const id = config[cal.setting];
     if (!id) throw new Error('Config has no ' + cal.setting + '.');
-    let pageToken;
-    do {
-      const page = Calendar.Events.list(id, {
-        singleEvents: true, orderBy: 'startTime', timeMin: now.toISOString(), timeMax: until.toISOString(),
-        timeZone: TIME_ZONE_, maxResults: 2500, pageToken: pageToken,
-      });
-      (page.items || []).forEach(function (ev) {
-        const entry = cacheEntry_(ev, cal, roomNames, localToMs_);
-        if (entry) entries.push(entry);
-      });
-      pageToken = page.nextPageToken;
-    } while (pageToken);
+    entries = entries.concat(fetchCalendarEntries_(id, cal, rooms, from, until));
   });
   return entries.sort(function (a, b) { return a.start.ms - b.start.ms; });
 }
@@ -262,7 +269,7 @@ function rebuildEventCache() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(60000)) return report_('Another refresh is running; skipped.');
   try {
-    const entries = fetchWebsiteEntries_(config, readRooms_(ss));
+    const entries = fetchWebsiteEntries_(config, readRooms_(ss), new Date());
     const feed = feedSpreadsheet_(config);
     const empty = [];
     const counts = VIEW_SPECS_.map(function (spec) {

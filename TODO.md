@@ -7,10 +7,9 @@ When something is picked up, move it to `PROGRESS.md`.
   repeating groups, to end any that have stopped. Groups are assumed to still
   exist: no answer changes nothing. It should also name series from the new form
   that are about to reach their 12-month end (D5).
-- **Weekly digest for the office:** pending requests, room conflicts, the week
-  ahead. To the admin at first; recipients in Config so more can be added.
-- **Friday Flash draft.** The admin reads the sheet and builds the Mailchimp
-  campaign by hand. Generate the `#flash` events as text ready to paste.
+- **Announcements with no event.** Proposed: one more choice on the request form,
+  asking what to say, where, and which dates to run it. Approving it puts an
+  all-day item on a new "Announcements" calendar, which the digest reads.
 - **Worship service starter.** A short form that makes the Script and Short
   Order of Service from one clean template with the boilerplate filled in.
 - **Room availability page** (longer term). Shows only "busy", never the names of

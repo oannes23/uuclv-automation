@@ -62,6 +62,17 @@ function feedProblems_(file, permissions, url) {
   }];
 }
 
+/** The digest goes out Tuesday and Thursday, so 6 days without one means it was missed. */
+function digestProblems_(lastMs, nowMs) {
+  if (!lastMs || nowMs - lastMs < 6 * 24 * 3600000) return [];
+  return [{
+    key: 'digest-missed',
+    title: 'The Tuesday and Thursday events email has stopped',
+    detail: 'The last one was sent more than 6 days ago.',
+    fix: 'Use Google Calendar for the week\'s events until James has looked at it.',
+  }];
+}
+
 /**
  * Requests the system never dealt with. rows are Intake rows, col the column
  * indexes from intakeColumns_.
@@ -203,6 +214,9 @@ function findProblems_(ss, config, props) {
     const ctx = intakeContext_(ss);
     const last = ctx.sheet.getLastRow();
     return last < 2 ? [] : intakeProblems_(readIntakeRows_(ctx, 2, last - 1), ctx.col, Date.now());
+  });
+  check('digest', 'the events email', function () {
+    return digestProblems_(Number(props.getProperty(DIGEST_SENT_PROPERTY_)), Date.now());
   });
   check('form', 'the event request form', function () {
     if (!config['form id']) throw new Error('Config has no Form ID.');

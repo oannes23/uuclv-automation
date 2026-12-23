@@ -1,6 +1,6 @@
 # PLAN — Calendar Inversion
 
-The design record of the events system: goal, decisions (D1–D27), risks and
+The design record of the events system: goal, decisions (D1–D28), risks and
 phases. The forms, tabs and functions it says to delete belong to the system
 it replaced.
 
@@ -108,6 +108,7 @@ Recorded 2026-12-05.
 | D25 | **The website reads a separate feed spreadsheet** ("UUCLV Events – Website Feed"), owned by automation@, link-viewable, holding only the website's lists. The Intake spreadsheet is shared only with approvers. | gviz can read *any* tab of a link-shared spreadsheet, so sharing the intake spreadsheet exposed submitter emails, private requests and Config to anyone reading the page source. (Today's production sheet has the same exposure.) | At cutover each website embed's `sheetId` changes; `events.js` code doesn't. Nothing private may ever be written to the feed. |
 | D26 | **Each repeating series appears once per list, at its next date.** | A weekly group would otherwise fill a 10–20 row list. Replaces the TRUE/FALSE "Filter Repeating" switch. | The series' next date *that matches the list* counts (e.g. its next #flash date). |
 | D27 | **Email james@ and admin@ when the system breaks** (`Health.js`), after two failed checks 30 minutes apart. One reminder after 3 days, then an all-clear when fixed; never more than one email a day. | On 2026-12-22 the feed was un-shared by accident and only a look at the website showed it. | It checks results, not errors, so it also catches dead triggers. It can't catch its own trigger dying or automation@ losing access; that would need a watcher outside Google. |
+| D28 | **The office gets the week by email** (`Digest.js`): Tuesday morning, today through next Tuesday, split into in the building / not in the building, plus tagged announcements with their text; Thursday morning, the same list again with changes marked. | The admin is in on Sunday, Tuesday and Thursday, and builds the Friday Flash by hand in Mailchimp. | It names private events, so the recipients (Config "Digest emails") must be office only. |
 
 ## Risks
 

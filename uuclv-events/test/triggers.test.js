@@ -9,6 +9,7 @@ function fakeScriptApp(initial) {
   function finish(t) { return { create: function () { triggers.push(t); return t; } }; }
   return {
     triggers: triggers,
+    WeekDay: { TUESDAY: 'tue' },
     getProjectTriggers: function () { return triggers.slice(); },
     deleteTrigger: function (t) { triggers.splice(triggers.indexOf(t), 1); },
     newTrigger: function (handler) {
@@ -21,6 +22,9 @@ function fakeScriptApp(initial) {
         },
         timeBased: function () {
           return {
+            onWeekDay: function (d) {
+              return { atHour: function (h) { return finish({ handler: handler, type: 'weekly', day: d, hour: h }); } };
+            },
             everyMinutes: function (m) { return finish({ handler: handler, type: 'everyMinutes', minutes: m }); },
           };
         },
@@ -80,6 +84,13 @@ test('rejects unsupported minute intervals, unknown types, and duplicates', func
   assert.match(errors[0], /minutes must be one of/);
   assert.match(errors[1], /unknown type onChange/);
   assert.match(errors[2], /duplicate/);
+});
+
+test('weekly triggers: installed on the day and hour; bad days rejected', function () {
+  const app = fakeScriptApp();
+  gs.installTriggers_([{ handler: 'rebuildEventCache', type: 'weekly', day: 'TUESDAY', hour: 6 }], app, SS, scope);
+  assert.deepEqual(app.triggers, [{ handler: 'rebuildEventCache', type: 'weekly', day: 'tue', hour: 6 }]);
+  assert.match(gs.validateTriggerSpecs_([{ handler: 'rebuildEventCache', type: 'weekly', day: 'Tues', hour: 6 }], scope)[0], /needs a day/);
 });
 
 test('the shipped TRIGGER_SPECS_ only name functions that exist', function () {

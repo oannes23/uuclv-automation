@@ -10,9 +10,9 @@ Last updated: 2026-12-22
 
 ## In progress
 
-**Alerts when something breaks** (D27, `Health.js`). *Deployed to staging; not in production.*
-- [x] Staging: closing the feed sent one alert to automation@, reopening it sent the all-clear (2026-12-23)
-- [ ] Production: push, set Config "Alert emails", `rebuildEventCache`, `setupTriggers`, `sendTestAlert`, republish the admin guide
+**Tuesday and Thursday email for the office** (D28, `Digest.js`). *Deployed to staging; not in production.*
+- [x] Staging: both emails sent to automation@, triggers installed (2026-12-23)
+- [ ] Production: push, `setupSheets`, `previewDigest` checked by James, `setupTriggers`, republish the admin guide
 
 The rest of the events system is live. Small things still open:
 
@@ -24,6 +24,12 @@ The rest of the events system is live. Small things still open:
 ---
 
 ## Completed
+
+### 2026-12-23 — Alerts when something breaks (D27)
+Live in production: 30-minute check, alerts to james@ and admin@, test email
+sent, admin guide republished. In staging, closing the feed sent an alert and
+reopening it sent the all-clear. The one-a-day limit and the 3-day reminder
+have only been tested in simulation.
 
 ### 2026-12-22 — Old system removed from the repo
 The 2025 prototypes, the old script (`Code.gs`) and its README. Last present in
