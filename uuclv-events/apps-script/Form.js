@@ -40,12 +40,16 @@ const Q_ = {
   audience: 'Who is this event for?',
   advertise: 'Where should we advertise it?',
   graphic: 'Would you like someone to make a graphic (a flyer image) for this event?',
+  announceFirst: 'First day to run the announcement',
+  announceLast: 'Last day to run the announcement',
+  announceWhere: 'Where should it be announced?',
 };
 
 const KIND_ANSWERS_ = {
   single: 'A single event on one day',
   allday: 'An all-day event, or one that lasts several days',
   repeating: 'A repeating event (weekly or monthly)',
+  announcement: 'No event, just an announcement',
 };
 
 const FREQ_ANSWERS_ = {
@@ -90,14 +94,21 @@ function approvalRule_() {
 
 /**
  * The whole form as data. `next` on a page names the page to go to after it;
- * `goTo` on a choice sends the person to a page based on their answer.
+ * `goTo` on a choice sends the person to a page based on their answer. The
+ * page name 'submit' (SUBMIT_) ends the form.
+ *
+ * The titles are Intake column headers, so rewording one on a live form means
+ * renaming its column too. Change help text instead. New pages go at the end,
+ * so updateForm can add them to a live form.
  */
+const SUBMIT_ = 'submit';
+
 function formSpec_(roomNames) {
   const yesNo = ['Yes', 'No'];
   return {
     title: FORM_TITLE_,
     description:
-      'Use this form to put an event on the church calendar or to reserve space in the building. ' +
+      'Use this form to put an event on the church calendar, to reserve space in the building, or to ask for an announcement. ' +
       'The church office reviews every request, and you will get an email when yours is approved.\n\n' +
       'Questions? Email ' + OFFICE_EMAIL_ + '.',
     confirmation:
@@ -107,14 +118,16 @@ function formSpec_(roomNames) {
       {
         id: 'main',
         items: [
-          { type: 'text', title: Q_.name, required: true },
+          { type: 'text', title: Q_.name, required: true,
+            help: 'What people will see on the calendar, such as "Spring Potluck". For an announcement, give it a short title.' },
           { type: 'paragraph', title: Q_.description, required: true,
-            help: 'Tell people what the event is about. Please include a contact name and a phone number or email. ' +
+            help: 'Tell people what the event is about, or write your announcement here. Please include a contact name and a phone number or email. ' +
               'If you have a graphic or flyer, email it to ' + OFFICE_EMAIL_ + '.' },
           { type: 'choice', title: Q_.kind, required: true, choices: [
             { value: KIND_ANSWERS_.single, goTo: 'single' },
             { value: KIND_ANSWERS_.allday, goTo: 'allday' },
             { value: KIND_ANSWERS_.repeating, goTo: 'repeat' },
+            { value: KIND_ANSWERS_.announcement, goTo: 'announcement' },
           ] },
         ],
       },
@@ -183,7 +196,7 @@ function formSpec_(roomNames) {
         ],
       },
       {
-        id: 'common', title: 'Rooms and advertising',
+        id: 'common', title: 'Rooms and advertising', next: SUBMIT_,
         items: [
           { type: 'checkbox', title: Q_.rooms, required: true, options: roomNames.concat([NO_ROOM_ANSWER_]) },
           { type: 'choice', title: Q_.setupTime, required: true, choices: yesNo.map(function (v) { return { value: v }; }),
@@ -200,6 +213,17 @@ function formSpec_(roomNames) {
             help: 'If you already have one, please email it to ' + OFFICE_EMAIL_ + '.' },
         ],
       },
+      {
+        id: 'announcement', title: 'Your announcement',
+        help: 'This is for news with no event of its own, such as "We need volunteers" or "Pledge cards are due."',
+        items: [
+          { type: 'date', title: Q_.announceFirst, required: true },
+          { type: 'date', title: Q_.announceLast, required: true,
+            help: 'It stops being announced after this day.' },
+          { type: 'checkbox', title: Q_.announceWhere, required: true,
+            options: ADVERTISE_TAGS_.map(function (t) { return t.option; }) },
+        ],
+      },
     ],
   };
 }
@@ -210,7 +234,7 @@ function validateFormSpec_(spec) {
   const pageIds = spec.pages.map(function (p) { return p.id; });
   const titles = {};
   spec.pages.forEach(function (page, i) {
-    if (page.next && pageIds.indexOf(page.next) === -1) errors.push(page.id + ': next page "' + page.next + '" does not exist');
+    if (page.next && page.next !== SUBMIT_ && pageIds.indexOf(page.next) === -1) errors.push(page.id + ': next page "' + page.next + '" does not exist');
     if (page.next && i === spec.pages.length - 1) errors.push(page.id + ': the last page cannot have a next page');
     page.items.forEach(function (item) {
       if (titles[item.title]) errors.push('Duplicate question title: "' + item.title + '"');
@@ -297,39 +321,106 @@ function createFormFromSpec_(spec) {
     .setProgressBar(true);
 
   const breaks = {};
-  const pendingChoices = []; // choices with navigation need every page break to exist first
+  spec.pages.forEach(function (page, i) { addPage_(form, page, i, breaks); });
+  linkPages_(form, spec, breaks);
+  return form;
+}
+
+/** Add one page and its questions to the end of the form. */
+function addPage_(form, page, i, breaks) {
+  if (i > 0) {
+    const pb = form.addPageBreakItem().setTitle(page.title || '');
+    if (page.help) pb.setHelpText(page.help);
+    breaks[page.id] = pb;
+  }
+  page.items.forEach(function (it) {
+    let item;
+    if (it.type === 'text') item = form.addTextItem();
+    else if (it.type === 'paragraph') item = form.addParagraphTextItem();
+    else if (it.type === 'date') item = form.addDateItem().setIncludesYear(true);
+    else if (it.type === 'time') item = form.addTimeItem();
+    else if (it.type === 'checkbox') item = form.addCheckboxItem().setChoiceValues(it.options);
+    else if (it.type === 'choice') item = form.addMultipleChoiceItem(); // choices: linkPages_
+    else throw new Error('Unknown item type ' + it.type);
+    item.setTitle(it.title).setRequired(!!it.required);
+    if (it.help) item.setHelpText(it.help);
+  });
+}
+
+/** Set every multiple-choice answer and page jump. Needs every page to exist first. */
+function linkPages_(form, spec, breaks) {
+  // A page break's go-to applies when leaving the page *before* it. Set these
+  // before the choices, so a live form never leads into a half-connected page.
   spec.pages.forEach(function (page, i) {
-    if (i > 0) {
-      const pb = form.addPageBreakItem().setTitle(page.title || '');
-      if (page.help) pb.setHelpText(page.help);
-      breaks[page.id] = pb;
-    }
-    page.items.forEach(function (it) {
-      let item;
-      if (it.type === 'text') item = form.addTextItem();
-      else if (it.type === 'paragraph') item = form.addParagraphTextItem();
-      else if (it.type === 'date') item = form.addDateItem().setIncludesYear(true);
-      else if (it.type === 'time') item = form.addTimeItem();
-      else if (it.type === 'checkbox') item = form.addCheckboxItem().setChoiceValues(it.options);
-      else if (it.type === 'choice') { item = form.addMultipleChoiceItem(); pendingChoices.push([item, it]); }
-      else throw new Error('Unknown item type ' + it.type);
-      item.setTitle(it.title).setRequired(!!it.required);
-      if (it.help) item.setHelpText(it.help);
+    if (!page.next) return;
+    breaks[spec.pages[i + 1].id].setGoToPage(page.next === SUBMIT_ ? FormApp.PageNavigationType.SUBMIT : breaks[page.next]);
+  });
+  const byTitle = {};
+  form.getItems(FormApp.ItemType.MULTIPLE_CHOICE).forEach(function (it) { byTitle[it.getTitle()] = it.asMultipleChoiceItem(); });
+  spec.pages.forEach(function (page) {
+    page.items.filter(function (it) { return it.type === 'choice'; }).forEach(function (it) {
+      const item = byTitle[it.title];
+      item.setChoices(it.choices.map(function (c) {
+        return c.goTo ? item.createChoice(c.value, breaks[c.goTo]) : item.createChoice(c.value);
+      }));
     });
   });
+}
 
-  pendingChoices.forEach(function (pair) {
-    const item = pair[0];
-    item.setChoices(pair[1].choices.map(function (c) {
-      return c.goTo ? item.createChoice(c.value, breaks[c.goTo]) : item.createChoice(c.value);
-    }));
-  });
-
-  // A page break's go-to applies when leaving the page *before* it.
+/**
+ * What it takes to bring a live form up to the spec: { newPages, errors }.
+ * items: [{ title, isPage }] in form order. Only whole pages at the end can be
+ * added; anything else would need new columns in the middle or a rebuild.
+ */
+function formUpdatePlan_(spec, items) {
+  const has = function (title, isPage) { return items.some(function (it) { return it.title === title && it.isPage === isPage; }); };
+  const newPages = [];
+  const errors = [];
   spec.pages.forEach(function (page, i) {
-    if (page.next) breaks[spec.pages[i + 1].id].setGoToPage(breaks[page.next]);
+    if (i > 0 && !has(page.title, true)) { newPages.push(page.id); return; }
+    if (newPages.length) errors.push('Page "' + page.title + '" comes after a new page. New pages must be last.');
+    page.items.forEach(function (it) {
+      if (!has(it.title, false)) errors.push('The form has no question "' + it.title + '".');
+    });
   });
-  return form;
+  const wanted = {};
+  spec.pages.forEach(function (page) { page.items.forEach(function (it) { wanted[it.title] = true; }); });
+  items.forEach(function (it) {
+    if (!it.isPage && !wanted[it.title]) errors.push('The form has a question the code does not know: "' + it.title + '".');
+  });
+  return { newPages: newPages, errors: errors };
+}
+
+/**
+ * Bring the live form up to formSpec_ without rebuilding it: same link, same
+ * answers, same Intake tab. Adds new pages at the end and refreshes help text
+ * and choices. Stops before changing anything if the form differs in any
+ * other way. Safe to run again.
+ */
+function updateForm() {
+  const ss = SpreadsheetApp.getActive();
+  const form = FormApp.openById(readConfig_(ss)['form id']);
+  const spec = formSpec_(readRooms_(ss).map(function (r) { return r.name; }));
+  const errors = validateFormSpec_(spec);
+  const isPage = function (it) { return it.getType() === FormApp.ItemType.PAGE_BREAK; };
+  const items = form.getItems();
+  const plan = formUpdatePlan_(spec, items.map(function (it) { return { title: it.getTitle(), isPage: isPage(it) }; }));
+  if (errors.concat(plan.errors).length) throw new Error('Nothing changed:\n- ' + errors.concat(plan.errors).join('\n- '));
+
+  const breaks = {};
+  form.setDescription(spec.description);
+  spec.pages.forEach(function (page, i) {
+    if (plan.newPages.indexOf(page.id) !== -1) { addPage_(form, page, i, breaks); return; }
+    items.forEach(function (it) {
+      if (i > 0 && isPage(it) && it.getTitle() === page.title) breaks[page.id] = it.asPageBreakItem().setHelpText(page.help || '');
+    });
+    page.items.forEach(function (q) {
+      items.forEach(function (it) { if (!isPage(it) && it.getTitle() === q.title) it.setHelpText(q.help || ''); });
+    });
+  });
+  linkPages_(form, spec, breaks);
+  SpreadsheetApp.flush();
+  return report_('Updated the form. New pages: ' + (plan.newPages.join(', ') || 'none') + '. ' + form.getPublishedUrl() + '\n' + verifyIntakeSchema());
 }
 
 /** Find the tab the form writes to, rename it Intake, and add the script's columns. */

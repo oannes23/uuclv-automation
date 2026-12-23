@@ -118,3 +118,15 @@ test('the shipped TRIGGER_SPECS_ include the intake and approval handlers', func
   assert.ok(handlers.indexOf('onSpreadsheetEdit:edit') !== -1);
   assert.ok(handlers.indexOf('rebuildEventCache:everyMinutes') !== -1);
 });
+
+test('an approved announcement: free all-day item with tags, and its own email', function () {
+  const r = req({ isAnnouncement: true, audience: 'announcement', rooms: [], tags: ['sunday'],
+    schedule: { kind: 'allday', first: '2027-01-02', last: '2027-01-31' } });
+  const ev = arr(gs.eventResource_(r, META));
+  assert.equal(ev.transparency, 'transparent');
+  assert.deepEqual(ev.end, { date: '2027-02-01' });
+  assert.match(ev.description, /#sunday$/);
+  const mail = gs.approvalEmail_(r, []);
+  assert.match(mail.body, /Your announcement has been approved/);
+  assert.doesNotMatch(mail.body, /Room|event request/);
+});

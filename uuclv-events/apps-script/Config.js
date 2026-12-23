@@ -22,6 +22,7 @@ const CONFIG_DEFAULTS_ = [
   ['Member calendar ID', '', 'Events for "Members and Friends". From Google Calendar → calendar settings → Integrate calendar → Calendar ID.'],
   ['Public calendar ID', '', 'Events for the general public.'],
   ['Private calendar ID', '', 'Private events. Never shown on the website.'],
+  ['Announcements calendar ID', '', 'Announcements with no event. Set by createMissingCalendars. Never shown on the website; read by the Tuesday and Thursday email.'],
   ['Approvers', 'admin@uuclv.org, james@uuclv.org, automation@uuclv.org', 'Only these accounts may set an event to Approved. Separate with commas.'],
   ['Admin email', 'admin@uuclv.org', 'Receives notes about setup-time requests and other things needing a human.'],
   ['Alert emails', '', 'Told when the events system breaks. Separate with commas. If blank, alerts go to the Admin email.'],

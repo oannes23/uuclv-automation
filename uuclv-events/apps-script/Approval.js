@@ -26,6 +26,7 @@ const AUDIENCE_CALENDAR_SETTING_ = {
   member: 'member calendar id',
   public: 'public calendar id',
   private: 'private calendar id',
+  announcement: 'announcements calendar id',
 };
 const ROOM_WAIT_TRIES_ = 10;
 const ROOM_WAIT_MS_ = 2000;
@@ -48,6 +49,7 @@ function eventResource_(request, meta) {
     description: appendTags_(request.description, request.tags),
     attendees: request.rooms.map(function (r) { return { email: r.email, resource: true }; }),
     guestsCanModify: false,
+    transparency: request.isAnnouncement ? 'transparent' : 'opaque', // an announcement never makes anyone busy
     extendedProperties: {
       private: {
         uuclvSubmissionId: meta.id,
@@ -125,6 +127,13 @@ function roomOutcomeNotes_(outcomes) {
 
 /** The approval email to the submitter: { subject, body }. */
 function approvalEmail_(request, outcomes) {
+  if (request.isAnnouncement) {
+    return {
+      subject: 'Approved: ' + request.name,
+      body: ['Hello,', '', 'Your announcement has been approved:', '', request.name, describeAnnouncement_(request), '',
+        'To change or stop it, reply to this email or write to ' + OFFICE_EMAIL_ + '.', '', OFFICE_NAME_].join('\n'),
+    };
+  }
   const s = request.schedule;
   const lines = ['Hello,', '', 'Your event request has been approved and is on the church calendar:', '',
     request.name, describeSchedule_(s)];
@@ -243,7 +252,7 @@ function approveRow_(ctx, config, rowNumber, values, approver) {
   const request = requestFromAnswers_(get, formatInZone_, ctx.rooms, ctx.today);
   if (request.errors.length) return backToPending(request.errors.join(' '));
   const calendarId = config[AUDIENCE_CALENDAR_SETTING_[request.audience]];
-  if (!calendarId) return backToPending('Config has no calendar ID for "' + AUDIENCE_ANSWERS_[request.audience] + '".');
+  if (!calendarId) return backToPending('Config has no ' + AUDIENCE_CALENDAR_SETTING_[request.audience] + '.');
 
   const existing = findEventForSubmission_(calendarId, id);
   if (existing) {

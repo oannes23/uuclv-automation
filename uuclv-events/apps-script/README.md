@@ -140,6 +140,13 @@ arrive. Leave "Alert emails" blank in staging, so alerts go to its Admin email
 would say now without sending it. Running `sendTuesdayDigest` by hand emails the
 office and resets what Thursday's email compares against.
 
+## Changing the live form
+
+`updateForm` brings the existing form up to `formSpec_`: same link, same answers,
+same Intake tab. It adds new pages at the end and refreshes help text and choices,
+and refuses anything else. `rebuildForm` is for staging only. Question titles are
+Intake column headers, so don't reword them.
+
 ## Conventions
 
 - Files are `.js` locally. clasp pushes them as `.gs`. All files share one

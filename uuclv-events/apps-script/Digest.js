@@ -14,6 +14,7 @@ const DIGEST_SEEN_PROPERTY_ = 'DIGEST_SEEN';
 const DIGEST_SENT_PROPERTY_ = 'LAST_DIGEST';
 const ANNOUNCE_DAYS_ = 28;
 const PRIVATE_CALENDAR_ = { key: 'private', audience: 'Private' };
+const ANNOUNCEMENTS_CALENDAR_ = { key: 'announcement', audience: 'Announcements' };
 const CHANNEL_LABELS_ = { flash: 'Flash', sunday: 'Sunday', social: 'Social' };
 
 // ---------------------------------------------------------------------------
@@ -51,8 +52,8 @@ function shortHash_(text) {
 }
 
 /**
- * Everything the email shows. entries: cacheEntry_ results from all three
- * calendars. pending: [{ name, received }]. seen: the snapshot saved with
+ * Everything the email shows. entries: cacheEntry_ results from every
+ * calendar. pending: [{ name, received }]. seen: the snapshot saved with
  * Tuesday's email, or null to mark nothing.
  */
 function digestModel_(entries, roomNames, pending, today, seen) {
@@ -69,30 +70,41 @@ function digestModel_(entries, roomNames, pending, today, seen) {
 
   const inside = [];
   const outside = [];
-  sorted.filter(function (e) { return e.start.ymd <= to && e.end.ymd >= today; }).forEach(function (e) {
+  sorted.filter(function (e) {
+    return e.calendar !== 'announcement' && e.start.ymd <= to && e.end.ymd >= today;
+  }).forEach(function (e) {
     const isInside = inBuilding_(e, roomNames);
     const where = digestWhere_(e, isInside);
     (isInside ? inside : outside).push({
       day: e.start.ymd < today ? today : e.start.ymd, time: digestTime_(e), name: e.name, where: where,
       isPrivate: e.calendar === 'private',
-      mark: mark('w|' + e.id, [e.name, e.start.ymd, digestTime_(e), where].join('|'), e.name, e.start.ymd),
+      mark: mark('w|' + e.id, [e.name, e.start.ymd, digestTime_(e), where].join('|'), e.name, e.end.ymd),
     });
   });
 
   // One announcement per name: some groups are two series (2nd and 4th Sundays).
   const byName = {};
   const announcements = [];
-  sorted.filter(function (e) { return e.calendar !== 'private' && e.tags.length && e.end.ymd >= today; }).forEach(function (e) {
-    const key = e.name.trim().toLowerCase();
+  const announces = function (e) {
+    return e.end.ymd >= today && (e.calendar === 'announcement' || (e.calendar !== 'private' && e.tags.length > 0));
+  };
+  sorted.filter(announces).forEach(function (e) {
+    const noEvent = e.calendar === 'announcement';
+    const key = (noEvent ? 'n|' : '') + e.name.trim().toLowerCase();
     if (byName[key]) return;
     byName[key] = true;
     announcements.push({
-      name: e.name.trim(), when: formatYmd_(e.start.ymd, false) + ', ' + digestTime_(e), where: e.where, ymd: e.start.ymd,
-      channels: e.tags.map(function (t) { return CHANNEL_LABELS_[t]; }), text: e.description,
+      name: e.name.trim(), noEvent: noEvent,
+      when: noEvent ? 'No event. Run it ' + (e.start.ymd > today ? 'from ' + formatYmd_(e.start.ymd, false) + ' ' : '') + 'through ' + formatYmd_(e.end.ymd, false) + '.'
+        : formatYmd_(e.start.ymd, false) + ', ' + digestTime_(e), where: e.where, ymd: e.start.ymd,
+      channels: e.tags.length ? e.tags.map(function (t) { return CHANNEL_LABELS_[t]; }) : ['⚠ no #flash, #sunday or #social tag'], text: e.description,
       // A series' next date moves on by itself, so only a one-time event's date counts as a change.
-      mark: mark('a|' + key, [e.seriesId ? '' : e.start.ymd, digestTime_(e), e.where, e.tags.join(), e.description].join('|'), e.name, e.start.ymd),
+      mark: mark('a|' + key, [e.seriesId ? '' : e.start.ymd, digestTime_(e), e.where, e.tags.join(), e.description].join('|'), e.name, e.end.ymd),
     });
   });
+
+  // Announcements with no event come first; they appear nowhere else.
+  announcements.sort(function (a, b) { return (b.noEvent ? 1 : 0) - (a.noEvent ? 1 : 0); });
 
   const removed = [];
   Object.keys(seen || {}).forEach(function (id) {
@@ -191,7 +203,9 @@ function buildDigest_(ss, config, seen) {
   const rooms = readRooms_(ss);
   const entries = fetchWebsiteEntries_(config, rooms, from)
     .concat(fetchCalendarEntries_(config['private calendar id'], PRIVATE_CALENDAR_, rooms, from,
-      new Date(localToMs_(addDays_(digestEnd_(today), 1), '00:00'))));
+      new Date(localToMs_(addDays_(digestEnd_(today), 1), '00:00'))))
+    .concat(config['announcements calendar id'] ? fetchCalendarEntries_(config['announcements calendar id'], ANNOUNCEMENTS_CALENDAR_,
+      rooms, from, new Date(localToMs_(addMonths_(today, CACHE_MONTHS_), '00:00'))) : []);
   return digestModel_(entries, rooms.map(function (r) { return r.name; }), pendingRequests_(ss), today, seen);
 }
 

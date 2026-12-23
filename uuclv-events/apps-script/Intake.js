@@ -69,6 +69,8 @@ function splitAnswer_(value) {
  * One Intake row -> a request:
  *   { name, description, email, schedule, rooms: [{ name, email }], audience,
  *     tags, setupTime, support, graphic, errors, warnings }
+ * An announcement also has isAnnouncement, and an all-day schedule covering the
+ * days it runs.
  * Errors block approval; warnings are for the approver to judge.
  *
  * get(key) returns the cell for a key of intakeHeaders_(). formatDate is
@@ -110,6 +112,8 @@ function requestFromAnswers_(get, formatDate, rooms, today) {
       first: first, until: cap.until, capped: cap.capped,
       start: time('meetingStart'), end: time('meetingEnd'),
     };
+  } else if (kind === 'announcement') {
+    schedule = { kind: 'allday', first: date('announceFirst'), last: date('announceLast') };
   } else {
     schedule = { kind: null };
   }
@@ -119,6 +123,18 @@ function requestFromAnswers_(get, formatDate, rooms, today) {
   if (kind === 'allday' && !check.errors.length) {
     const days = scheduleDates_(schedule).length;
     if (days > LONG_ALLDAY_DAYS_) warnings.push('This event lasts ' + days + ' days. Check the first and last day.');
+  }
+
+  if (kind === 'announcement') {
+    if (!schedule.last) errors.push('Missing the last day to run the announcement.');
+    const channels = tagsFromAdvertiseAnswer_(get('announceWhere'));
+    if (!channels.length) errors.push('Where to announce it is missing.');
+    if (!text('name')) errors.push('The announcement needs a title (Event name).');
+    return {
+      isAnnouncement: true, name: text('name'), description: text('description'), email: text('email'), schedule: schedule,
+      rooms: [], audience: 'announcement', tags: channels, setupTime: false, support: [], graphic: false,
+      errors: errors, warnings: warnings,
+    };
   }
 
   const name = text('name');
@@ -210,6 +226,14 @@ function timeWindows_(startMs, endMs, days) {
 // ---------------------------------------------------------------------------
 // Preview text (pure)
 
+/** 'Announcement only. Runs Sat, Jan 2, 2027 through ... in: Friday Flash ...' */
+function describeAnnouncement_(request) {
+  const s = request.schedule;
+  const where = ADVERTISE_TAGS_.filter(function (t) { return request.tags.indexOf(t.tag) !== -1; }).map(function (t) { return t.option; });
+  return 'Announcement only, no event. Runs ' + formatYmd_(s.first) + (s.last === s.first ? ' only' : ' through ' + formatYmd_(s.last)) +
+    ' in: ' + where.join(', ');
+}
+
 /**
  * The approver's Preview cell. conflicts from roomConflicts_; unchecked is a
  * list of room names whose calendars couldn't be read.
@@ -219,7 +243,7 @@ function previewText_(request, conflicts, unchecked) {
   request.errors.forEach(function (e) { lines.push('✖ ' + e); });
   const s = request.schedule;
   if (!validateSchedule_(s, null).errors.length) {
-    lines.push(describeSchedule_(s));
+    lines.push(request.isAnnouncement ? describeAnnouncement_(request) : describeSchedule_(s));
     const dates = scheduleDates_(s);
     if (s.kind === 'repeating') {
       lines.push(dates.length + ' dates: ' + previewDates_(dates, PREVIEW_DATES_SHOWN_));

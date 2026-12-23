@@ -81,3 +81,23 @@ test('digestProblems_: silent before the first digest, alerts after 6 days', fun
   assert.equal(days(5), 0);
   assert.equal(days(7), 1);
 });
+
+test('digestModel_: announcements with no event come first, outside the week lists, until they end', function () {
+  const ann = function (name, first, last, tags) {
+    return entry(name, first, { calendar: 'announcement', tags: tags, allDay: true, end: { ymd: last } });
+  };
+  const all = [entry('Food Pantry', '2027-01-06', { tags: ['flash'] }), ann('Food Pantry', '2027-01-01', '2027-01-20', ['flash']),
+    ann('Untagged', '2027-01-08', '2027-01-09', []), ann('Over', '2026-12-01', '2027-01-04', ['flash'])];
+  const m = model(all);
+  assert.deepEqual(names(m.outside), ['Food Pantry']);
+  assert.deepEqual(names(m.announcements), ['Food Pantry', 'Untagged', 'Food Pantry']);
+  assert.equal(m.announcements[0].when, 'No event. Run it through Wed, Jan 20.');
+  assert.match(m.announcements[1].when, /from Fri, Jan 8 through Sat, Jan 9/);
+  assert.match(m.announcements[1].channels[0], /no #flash/);
+  const later = model(all.slice(0, 1), '2027-01-07', arr(m.snapshot));
+  assert.ok(arr(later.removed).indexOf('Untagged') !== -1, 'a stopped announcement is reported');
+});
+
+test('the website never reads the announcements or private calendars', function () {
+  assert.deepEqual(arr(gs.get('WEBSITE_CALENDARS_')).map(function (c) { return c.key; }), ['member', 'public']);
+});

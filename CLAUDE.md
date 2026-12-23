@@ -28,7 +28,8 @@ whose names start with `OLD`; ignore them.
 ### Facts that are easy to get wrong
 
 - **The feed is public.** Nothing private may reach it: no submitter emails, no
-  Private-calendar events. It takes descriptions from the calendars, so check
+  Private-calendar events. The office's email (`Digest.js`) does name private
+  events, so its recipients must be office only. It takes descriptions from the calendars, so check
   what a change lets through. The feed must stay shared with "anyone with the
   link", or the website lists go blank.
 - **The Public and Member calendars are also public**, embedded on the website.

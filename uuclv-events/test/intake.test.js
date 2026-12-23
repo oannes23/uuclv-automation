@@ -206,3 +206,18 @@ test('readIntakeRows_ takes dates and times as shown, so the spreadsheet timezon
   assert.equal(out[3], 'Music');
   assert.equal(out[4], row[4]); // shown in a form we can't read: keep the value
 });
+
+test('an announcement needs dates, channels and a title, but no room or audience', function () {
+  const base = { kind: KIND.announcement, name: 'Volunteers needed', announceFirst: '1/2/2027', announceLast: '1/31/2027',
+    announceWhere: 'Friday Flash (email newsletter), Sunday service announcements', rooms: '', audience: '', setupTime: '' };
+  const r = request(base);
+  assert.deepEqual(arr(r.errors), []);
+  assert.deepEqual(arr(r.warnings), []);
+  assert.equal(r.audience, 'announcement');
+  assert.deepEqual(arr(r.tags), ['flash', 'sunday']);
+  assert.equal(gs.previewText_(r, [], []), 'Announcement only, no event. Runs Sat, Jan 2, 2027 through Sun, Jan 31, 2027' +
+    ' in: Friday Flash (email newsletter), Sunday service announcements');
+  const bad = request(Object.assign({}, base, { announceLast: '1/1/2027', announceWhere: '' }));
+  assert.match(bad.errors.join(' '), /before the first day.*Where to announce/);
+  assert.match(request(Object.assign({}, base, { announceLast: '' })).errors.join(' '), /Missing the last day/);
+});

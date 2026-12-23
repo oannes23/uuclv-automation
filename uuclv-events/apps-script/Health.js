@@ -229,10 +229,13 @@ function findProblems_(ss, config, props) {
     }];
   });
   // The Member and Public calendars are covered by the website refresh, which reads both.
-  check('private-calendar', 'the Private calendar', function () {
-    if (!config['private calendar id']) throw new Error('Config has no Private calendar ID.');
-    Calendar.Calendars.get(config['private calendar id']);
-    return [];
+  ['private', 'announcements'].forEach(function (name) {
+    check(name + '-calendar', 'the ' + name + ' calendar', function () {
+      const id = config[name + ' calendar id'];
+      if (!id) throw new Error('Config has no ' + name + ' calendar ID.');
+      Calendar.Calendars.get(id);
+      return [];
+    });
   });
   return problems;
 }

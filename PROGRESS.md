@@ -10,13 +10,13 @@ Last updated: 2026-12-22
 
 ## In progress
 
-**Tuesday and Thursday email for the office** (D28, `Digest.js`). *Deployed to staging; not in production.*
-- [x] Staging: both emails sent to automation@, triggers installed (2026-12-23)
-- [ ] Production: push, `setupSheets`, `previewDigest` checked by James, `setupTriggers`, republish the admin guide
+**Announcements with no event** (D29). *Works in staging; not in production.*
+- [x] Staging: existing form updated in place, announcement sent through the public page, approved, shown in the digest and not on the website (2026-12-23)
+- [ ] James tries the staging form
+- [ ] Production, in this order: push, `setupSheets`, `createMissingCalendars`, share the Announcements calendar with admin@ and james@, `updateForm`, then add it to the admin guide and republish. Do the first three together: until the calendar exists, `checkHealth` reports it missing.
 
 The rest of the events system is live. Small things still open:
 
-- [ ] Watch the first real request through the new form: the Preview's date and time should match the row
 - [ ] Admin guide: screenshots of the Approval dropdown and a crossed-out room
 - [ ] Optional tests: pasting Approved into several rows at once; a non-approver setting Approved is put back to Pending
 - [ ] Delete the Building Reservations calendar once nobody needs it
@@ -24,6 +24,10 @@ The rest of the events system is live. Small things still open:
 ---
 
 ## Completed
+
+### 2026-12-23 — Tuesday and Thursday email for the office (D28)
+Live in production, to admin@ and james@. The preview was checked against real
+events; the first scheduled one is Thursday, 2026-12-24. Admin guide republished.
 
 ### 2026-12-23 — Alerts when something breaks (D27)
 Live in production: 30-minute check, alerts to james@ and admin@, test email

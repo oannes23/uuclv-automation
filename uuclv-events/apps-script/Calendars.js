@@ -15,6 +15,7 @@ const CALENDAR_SETTINGS_ = [
   { label: 'Member calendar ID', name: 'UUCLV Members and Friends' },
   { label: 'Public calendar ID', name: 'UUCLV Public Events' },
   { label: 'Private calendar ID', name: 'UUCLV Private Events' },
+  { label: 'Announcements calendar ID', name: 'UUCLV Announcements' },
 ];
 
 function createMissingCalendars() {
