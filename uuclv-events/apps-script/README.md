@@ -91,7 +91,8 @@ editor and triggers.
 
 `node scripts/backup-calendars.js production "UUCLV Public Events" …` saves
 every event of the named calendars to the gitignored `backups/` folder. Do
-this before any script edits a live calendar. `Import.js` and
+this before any script edits a live calendar. `node scripts/backup-sheet.js
+production` does the same for the spreadsheet. `Import.js` and
 `scripts/import-*.js` carried out the 2026-12-22 cutover and are not part of
 normal running.
 

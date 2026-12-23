@@ -176,20 +176,29 @@ The website's event lists come from the **UUCLV Member Events** and **UUCLV Publ
 
 **Things to check:** the **Website** tab lists anything that looks wrong. For example, a tag that isn't one of the three (*"#flsh is not a known tag"*), or a room that said no to a date. Fix these in Google Calendar, and the list clears at the next refresh. Some are fine to leave, such as a room that said no when you already know about the overlap.
 
-## 11. The Tuesday and Thursday emails
+## 11. Announcements with no event
+
+Someone can ask for an announcement without an event, such as *"We need volunteers"*. On the request form they choose **No event, just an announcement**, and pick the first and last day to run it and where: the Friday Flash, the Sunday service or social media.
+
+- **It arrives on the Intake tab like any request.** The Preview starts with *"Announcement only, no event."* Check the wording and dates, then set it to **Approved** or **Rejected**.
+- **Once approved, it goes on the UUCLV Announcements calendar,** as an all-day item covering the days it should run. It never appears on the website. You'll see it at the top of the announcements in your Tuesday and Thursday emails until its last day.
+- **To change or stop one,** edit or delete it on that calendar. To run it longer, move its end date.
+- **To add one yourself,** create an all-day event on the UUCLV Announcements calendar and put `#flash`, `#sunday` or `#social` in the description.
+
+## 12. The Tuesday and Thursday emails
 
 **Tuesday morning** you get a list of everything from that day through the next Tuesday:
 
 - **Waiting for your approval:** requests you haven't approved or rejected yet. They aren't in the rest of the list until you approve them.
 - **In the building:** what's happening, when, and in which room. A ⚠ means a room said no, or no room was booked.
 - **Not in the building:** Zoom and off-site events, such as the BOT meeting.
-- **Announcements:** the next 4 weeks of events tagged for the Friday Flash, the Sunday service or social media, with their text ready to copy. Later ones are listed by name at the end.
+- **Announcements:** announcements with no event come first, then the next 4 weeks of events tagged for the Friday Flash, the Sunday service or social media, with their text ready to copy. Later ones are listed by name at the end.
 
 **Thursday morning** you get the same list as it stands then, in time for the Friday Flash. Anything added or changed since Tuesday is marked **NEW** or **CHANGED**, and anything cancelled is named at the top.
 
 The list includes private events, marked *private, do not announce*, so please don't forward the whole email. To send it to more people in the office, add them to **Digest emails** on the Config tab.
 
-## 12. When something goes wrong
+## 13. When something goes wrong
 
 The system checks itself every 30 minutes. If something breaks, such as the website lists going blank or a request getting stuck, it emails the office and James. **The email says what happened and what to do.** If the problem lasts, you get one reminder after 3 days, and an email when it's working again. There is never more than one of these emails a day.
 

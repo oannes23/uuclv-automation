@@ -1,5 +1,6 @@
 /**
- * Read-only calendar inventory and backup, for clasp run.
+ * Read-only backups of the calendars and this spreadsheet, for clasp run.
+ * scripts/backup-sheet.js saves the spreadsheet the same way.
  *
  * scripts/backup-calendars.js calls these and saves everything to a local,
  * gitignored folder. Take a backup before anything edits a live calendar.
@@ -31,4 +32,16 @@ function exportCalendarPage(calendarId, pageToken) {
     maxResults: BACKUP_PAGE_SIZE_, showDeleted: false, pageToken: pageToken || undefined,
   });
   return JSON.stringify({ items: page.items || [], nextPageToken: page.nextPageToken || '' });
+}
+
+/** JSON: every tab of this spreadsheet, as shown and as formulas. */
+function exportSpreadsheet() {
+  const ss = SpreadsheetApp.getActive();
+  return JSON.stringify({
+    name: ss.getName(), id: ss.getId(), timeZone: ss.getSpreadsheetTimeZone(),
+    tabs: ss.getSheets().map(function (sheet) {
+      const range = sheet.getDataRange();
+      return { name: sheet.getName(), shown: range.getDisplayValues(), formulas: range.getFormulas() };
+    }),
+  });
 }

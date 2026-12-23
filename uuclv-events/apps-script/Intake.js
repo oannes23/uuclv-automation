@@ -497,3 +497,26 @@ function listIntake() {
       (r[ctx.col.link] ? '\n  Event: ' + r[ctx.col.link] + ' (approved by ' + r[ctx.col.approvedBy] + ')' : '');
   }).join('\n'));
 }
+
+/**
+ * Correct the event name of a request that is still Pending, and say so in its
+ * Notes. from must match the current name, so a stale plan can't overwrite an
+ * edit someone made since.
+ */
+function renameRequest(id, from, to) {
+  const ctx = intakeContext_(SpreadsheetApp.getActive());
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const rows = readIntakeRows_(ctx, 2, Math.max(ctx.sheet.getLastRow() - 1, 1));
+    const i = rows.findIndex(function (r) { return r[ctx.col.id] === id; });
+    if (i === -1) throw new Error('No request ' + id + '.');
+    if (String(rows[i][ctx.col.approval]).trim() !== 'Pending') throw new Error(id + ' is not Pending; change its calendar event instead.');
+    if (String(rows[i][ctx.col.name]).trim() !== from) throw new Error(id + ' is named "' + rows[i][ctx.col.name] + '", not "' + from + '".');
+    ctx.sheet.getRange(i + 2, ctx.col.name + 1).setValue(to);
+    appendIntakeNote_(ctx, i + 2, 'Event name changed from "' + from + '" to "' + to + '".');
+    return report_('Row ' + (i + 2) + ' ' + id + ': "' + from + '" -> "' + to + '"');
+  } finally {
+    lock.releaseLock();
+  }
+}

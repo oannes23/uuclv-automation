@@ -50,3 +50,20 @@ function calendarDisplayName_(baseName, spreadsheetName) {
     ? 'STAGING – ' + baseName
     : baseName;
 }
+
+/**
+ * Let someone edit the events of a calendar in Config, e.g.
+ * ('Announcements calendar ID', 'admin@uuclv.org'). Google emails them a link
+ * to add it. Never lowers access they already have.
+ */
+function shareCalendar(setting, email) {
+  if (!CALENDAR_SETTINGS_.some(function (c) { return c.label === setting; })) throw new Error('Unknown setting "' + setting + '".');
+  const id = readConfig_(SpreadsheetApp.getActive())[setting.toLowerCase()];
+  if (!id) throw new Error('Config has no ' + setting + '.');
+  const has = (Calendar.Acl.list(id).items || []).filter(function (r) {
+    return r.scope.type === 'user' && r.scope.value === email && (r.role === 'owner' || r.role === 'writer');
+  })[0];
+  if (has) return report_(email + ' is already ' + has.role + '.');
+  Calendar.Acl.insert({ role: 'writer', scope: { type: 'user', value: email } }, id);
+  return report_(email + ' can now edit events on the ' + setting.replace(' calendar ID', '') + ' calendar.');
+}
