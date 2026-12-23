@@ -122,7 +122,7 @@ Where an event lives decides who sees it:
 |---|---|---|
 | **UUCLV Member Events** | Members and friends | Yes, in the members' listings |
 | **UUCLV Public Events** | Everyone | Yes |
-| **UUCLV Private Events** | Only the office | **Never** |
+| **UUCLV Private Events** | The office, and organizers the office has shared it with | **Never** |
 
 The form's "Who is this event for?" answer picks the calendar. To change who sees an event later, move it to another calendar (see section 8).
 

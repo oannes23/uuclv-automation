@@ -105,12 +105,13 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Production script linked to the Cloud project, pushed and set up: Config, Rooms, Private calendar, form, approval protection, feed, triggers
 - [x] Import approved by James and applied, 43 steps, no errors. Checked against the backup: titles, dates, times and repeats unchanged; all rooms accepted except Social Hall for Town Hall on Jan 10 (expected). Google added its own room names to each event's Location.
 - [x] Website switched by James: both Upcoming Events embeds read the production feed, home page links to the new form (checked on the live site, 2026-12-22; 20 events load, no old links on 42 pages)
-- [ ] Old forms closed; old sheet's link sharing turned off
+- [x] Old forms emptied and pointing to the new one; old sheet private; old script's triggers off (James, 2026-12-22)
+- [ ] Watch the first real request through the new form: Preview date and time should match the row
 - [x] Admin guide out of draft: quick start, what changed, live calendar names; published to production Docs
 - [x] Timezone fix deployed to production (first real request was read 8 hours early while the new spreadsheet was working in GMT; dates are now read as shown)
 - [x] Website lists no longer show the lines the old script added to descriptions (submitter's email, approver); deployed and checked on all six lists
 - [x] Private calendar shared with admin@ and james@ (owners)
-- [x] Same lines removed from all upcoming events and series on the live Public and Member calendars (36 items, checked against a backup). Past events still have them.
+- [x] Same lines removed from all upcoming events and series on the live Public and Member calendars (36 items), then from the 150 past ones, each checked against a backup
 - [x] Old and staging files renamed `OLD –` / `STAGING –`; the feed is now "UUCLV Events – Website Feed (KEEP PUBLIC)", since restricting it takes the website lists down
 - The year-end stopgap above is no longer needed.
 
