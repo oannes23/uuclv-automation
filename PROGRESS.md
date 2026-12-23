@@ -10,14 +10,22 @@ Last updated: 2026-12-22
 
 ## In progress
 
-**Year-end stopgap for the LIVE system (due Dec 29-31, 2026).** *Partly done.*
-`Config!E2` is 2026 (James checked, 2026-12-22). From January 1 the website
-would show no recurring events, and the recurring calendar series end Dec 31.
-- [x] Member and Public calendar series extended by James, now with no end date (checked against the public calendars, 2026-12-22)
-- [ ] Building calendar series extended. The rebuild does not touch calendars, so rooms would otherwise look free.
-- [ ] Update `Skip Months` (column T) for 2027 first: the old values would be applied to 2027. Clear Tarot Club and Food Pantry unless skipping again; Game Night needs `1, 2` (January off, February moved to the 5th).
-- [ ] Dec 29-31, after the last recurring website event of December (Dec 28): set `Config!E2` to 2027 and run `rebuildRecurringInstances`.
-- Dates moved in Google Calendar don't reach the live website lists, which are built from the sheet. The new system fixes this.
+Nothing. The events system is live. Small things still open:
+
+- [ ] Watch the first real request through the new form: the Preview's date and time should match the row
+- [ ] Admin guide: screenshots of the Approval dropdown and a crossed-out room
+- [ ] Optional tests: pasting Approved into several rows at once; a non-approver setting Approved is put back to Pending
+- [ ] Delete the Building Reservations calendar once nobody needs it
+
+---
+
+## Completed
+
+### 2026-12-22 — Old system removed from the repo
+The 2025 prototypes, the old script (`Code.gs`) and its README. Last present in
+`ea71d41`. Docs rewritten for the live system.
+
+### 2026-12-05 to 2026-12-22 — The calendar rewrite, phases 0 to 5
 
 **Phase 0 — tooling + staging.** *Written in the repo and pushed to staging; nothing in production changed.*
 
@@ -73,14 +81,11 @@ Phase 2 complete in staging.
 - [x] Live: monthly series approved over a deliberate clash; Social Hall declined only Jan 15, noted on the row and in the email. Multi-day all-day approved onto the Public calendar. Re-approving refused.
 - [x] Staging Config "Admin email" set to automation@ so test setup-time emails don't reach the real office
 - [x] Approved from the sheet's dropdown (edit trigger): event created, room booked, email sent, Notes and link filled in
-- [ ] Pasting Approved into several rows at once (skipped for now; the code reads every touched row, untested live)
-- [ ] A non-approver setting Approved is put back to Pending (needs a second, non-approver account; optional)
 
 **Admin guide.** `uuclv-events/docs/admin-guide.md` (DRAFT), published with
 `scripts/publish-docs.sh staging` to "STAGING – UUCLV Events: Admin Guide" in
 the Admin › Automation folder. Drive scope + Drive API added for this.
 - [x] Formatting checked by James: Drive's Markdown conversion is good. Comments are read with `listDocComments`
-- [ ] Section 10 (website) once Phase 4 exists; screenshots of the Approval dropdown and a crossed-out room
 
 **Phase 4 — Event Cache + website feed.** *Verified in staging.*
 
@@ -94,7 +99,7 @@ Phase 4 complete in staging.
 
 ---
 
-**Phase 5 — cutover.** *Live: calendars imported, website on the new feed. Closing the old system.*
+**Phase 5 — cutover.** *Live since 2026-12-22.*
 
 Reuses the live Public and Member calendars (James, 2026-12-22; replaces D18's
 hand-recreation), so subscriptions and the website's calendar pages keep working.
@@ -106,26 +111,13 @@ hand-recreation), so subscriptions and the website's calendar pages keep working
 - [x] Import approved by James and applied, 43 steps, no errors. Checked against the backup: titles, dates, times and repeats unchanged; all rooms accepted except Social Hall for Town Hall on Jan 10 (expected). Google added its own room names to each event's Location.
 - [x] Website switched by James: both Upcoming Events embeds read the production feed, home page links to the new form (checked on the live site, 2026-12-22; 20 events load, no old links on 42 pages)
 - [x] Old forms emptied and pointing to the new one; old sheet private; old script's triggers off (James, 2026-12-22)
-- [ ] Watch the first real request through the new form: Preview date and time should match the row
 - [x] Admin guide out of draft: quick start, what changed, live calendar names; published to production Docs
 - [x] Timezone fix deployed to production (first real request was read 8 hours early while the new spreadsheet was working in GMT; dates are now read as shown)
 - [x] Website lists no longer show the lines the old script added to descriptions (submitter's email, approver); deployed and checked on all six lists
 - [x] Private calendar shared with admin@ and james@ (owners)
 - [x] Same lines removed from all upcoming events and series on the live Public and Member calendars (36 items), then from the 150 past ones, each checked against a backup
 - [x] Old and staging files renamed `OLD –` / `STAGING –`; the feed is now "UUCLV Events – Website Feed (KEEP PUBLIC)", since restricting it takes the website lists down
-- The year-end stopgap above is no longer needed.
 
----
-
-## Up next
-
-**Phase 5: cutover.** Production spreadsheet, calendars and rooms; share
-calendars with admin@; recreate existing series by hand; switch website
-embeds to the production feed; publish the final admin guide.
-
----
-
-## Completed
 
 ### 2026-12-05 — Design Q&A, plan revised
 Recorded 20 decisions in `PLAN.md`: one branching form built from code,
@@ -159,9 +151,7 @@ assessment).
 
 ## Notes for future sessions
 
-- Nothing here can be verified locally. When an item is marked done, note
-  whether it was **deployed and confirmed working in the live spreadsheet** or
-  only **written in the repo** — those are very different states.
-- Deploying `Code.gs` means pasting it into the bound Apps Script editor.
-  Deploying `events.js` means re-pasting it into every website iframe that uses
-  it. Record which embeds were updated.
+- Say whether something was **deployed and confirmed in production**, only in
+  **staging**, or only **written in the repo**. Those are very different states.
+- Changing `events.js` means pasting it into every website embed again. Record
+  which embeds were updated.

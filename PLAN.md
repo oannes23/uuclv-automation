@@ -1,9 +1,15 @@
 # PLAN — Calendar Inversion
 
-The active plan. Supersedes the ad-hoc ordering in `TODO.md` for everything it
-covers. Track execution in `PROGRESS.md`.
+The design record of the events system: goal, decisions (D1–D26), risks and
+phases. The forms, tabs and functions it says to delete belong to the system
+it replaced.
 
-Status: **design settled, not started** · Drafted 2026-07-31 · Revised 2026-12-05
+Status: **built and live since 2026-12-22** · Drafted 2026-07-31 · Revised 2026-12-22
+
+Changed at cutover: the existing Public and Member calendars were reused, and
+events were imported by script from a reviewed plan instead of by hand (this
+replaces D18). Most imported series have no end date; the 12-month cap (D5)
+applies to new requests.
 
 ---
 
@@ -230,6 +236,7 @@ where the edit trigger enforces the same allowlist.
 
 ### Phase 6 — Retire
 
-Delete old code paths, `Form Responses 1/2`, `Recurring Instances`, the
-Building calendar (after its last future event passes), and archive the
-superseded directories.
+- Old code and the 2025 prototypes removed from the repo. ✔ 2026-12-22 (last
+  present in `ea71d41`).
+- The old spreadsheet and forms stay in Drive, marked `OLD`, as a record.
+- Delete the Building Reservations calendar once nobody needs it.

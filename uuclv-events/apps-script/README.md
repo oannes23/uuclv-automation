@@ -1,18 +1,17 @@
-# apps-script/ — new UUCLV Events code (in development)
+# apps-script/ — UUCLV Events code
 
-Source for the calendar-as-source-of-truth rewrite described in `PLAN.md` at
-the repo root. **Not in production yet.** Production still runs
-`../Code.gs`, pasted by hand into the live spreadsheet's script editor.
+The live code behind the UUCLV Events spreadsheet. The design is in `PLAN.md`
+at the repo root.
 
-This folder is for whoever maintains the code. Volunteer-facing docs stay in
-`../README.md`.
+This folder is for whoever maintains the code. The office's guide is
+`../docs/admin-guide.md`.
 
 ## Environments
 
 | Environment | clasp project file | Owner |
 |-------------|--------------------|-------|
 | Staging | `../.clasp.staging.json` | automation@uuclv.org |
-| Production | not yet created (Phase 5) | automation@uuclv.org |
+| Production | `../.clasp.production.json` | automation@uuclv.org |
 
 Every environment's script and spreadsheet are owned by automation@uuclv.org,
 so triggers and calendar writes don't depend on any one volunteer's account.
@@ -23,7 +22,8 @@ Run these from `uuclv-events/`, logged in to clasp as automation@uuclv.org
 (`npx @google/clasp@3 show-authorized-user` shows which account):
 
 ```sh
-npm run push:staging     # = scripts/push.sh staging
+npm run push:staging           # = scripts/push.sh staging
+scripts/push.sh production     # asks for confirmation; test in staging first
 ```
 
 Always deploy with `scripts/push.sh`, never bare `clasp push`. The script:
@@ -58,6 +58,7 @@ needs everything from the one-time setup to stay in place:
 - `appsscript.json` has `executionApi.access = MYSELF`, so only the owner
   can call it.
 - An API-executable deployment exists (`clasp create-deployment`).
+- Google asks for a fresh login now and then (`invalid_rapt`).
 - clasp is logged in with the project's own OAuth client
   (`~/.config/uuclv-events/client_secret.json`, never committed) using
   `--use-project-scopes --include-clasp-scopes`. When `appsscript.json` adds
@@ -85,6 +86,14 @@ This needs the full `drive` scope and the Drive API enabled in the
 a folder the script didn't create. Consent is per Cloud project, so
 approving it in `clasp login --use-project-scopes` also covers the script
 editor and triggers.
+
+## Backups and one-time jobs
+
+`node scripts/backup-calendars.js production "UUCLV Public Events" …` saves
+every event of the named calendars to the gitignored `backups/` folder. Do
+this before any script edits a live calendar. `Import.js` and
+`scripts/import-*.js` carried out the 2026-12-22 cutover and are not part of
+normal running.
 
 ## Previewing the website lists
 
